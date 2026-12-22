@@ -1,0 +1,25 @@
+{
+  "_note": "DONNÉES D'EXEMPLE FICTIVES pour la démonstration. À remplacer par la vraie GMAO.",
+  "equipements": {
+    "PANNEAU-CMD-03": "Panneau de commande ligne 3",
+    "POMPE-01": "Pompe hydraulique principale",
+    "CONVOYEUR-02": "Convoyeur d'alimentation"
+  },
+  "interventions": [
+    {"id": "INT-0101", "equipement": "PANNEAU-CMD-03", "date": "2026-09-14", "type": "corrective",
+     "resume": "Voyant orange allumé en continu. Connecteur du capteur de température rebranché, voyant éteint.",
+     "technicien": "T. Alami"},
+    {"id": "INT-0117", "equipement": "PANNEAU-CMD-03", "date": "2026-10-20", "type": "corrective",
+     "resume": "Voyant orange clignotant à nouveau après démarrage à froid. Capteur de température remplacé.",
+     "technicien": "S. Benali"},
+    {"id": "INT-0122", "equipement": "PANNEAU-CMD-03", "date": "2026-11-03", "type": "préventive",
+     "resume": "Contrôle trimestriel : serrage des borniers, nettoyage. Aucune anomalie.",
+     "technicien": "T. Alami"},
+    {"id": "INT-0098", "equipement": "POMPE-01", "date": "2026-08-30", "type": "préventive",
+     "resume": "Changement du filtre à huile et contrôle de pression (nominale).",
+     "technicien": "K. Idrissi"},
+    {"id": "INT-0131", "equipement": "CONVOYEUR-02", "date": "2026-11-12", "type": "corrective",
+     "resume": "Courroie détendue, tension réglée.",
+     "technicien": "S. Benali"}
+  ]
+}

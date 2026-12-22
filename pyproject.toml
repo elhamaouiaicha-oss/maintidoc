@@ -24,6 +24,8 @@ dependencies = [
     # Interface
     "streamlit>=1.40",
     "python-dotenv>=1.0",
+    "mcp[cli]>=1.27,<2",
+    "langchain-mcp-adapters>=0.3.2",
 ]
 
 [dependency-groups]
