@@ -11,6 +11,7 @@ import streamlit as st
 
 from maintidoc import db
 from maintidoc.config import settings
+from maintidoc.mcp_client import lire_ticket, valider_brouillon
 
 st.set_page_config(page_title="MaintiDoc", page_icon="🛠️", layout="wide")
 
@@ -40,6 +41,33 @@ def render_sources(hits: list[dict]) -> None:
                 st.code(h["content"], language=None)
             else:
                 st.caption(h["content"][:700])
+
+
+def render_brouillons(ids: list[str]) -> None:
+    """Validation humaine : l'agent prépare un brouillon, le technicien décide de le créer."""
+    for draft_id in ids:
+        try:
+            b = lire_ticket(draft_id)
+        except Exception as exc:
+            st.warning(f"Brouillon {draft_id} illisible (serveur MCP arrêté ?) : {exc}")
+            continue
+        with st.container(border=True):
+            st.markdown(f"**Ticket {draft_id}** — {b['equipement']} · priorité **{b['priorite']}**")
+            st.write(b["titre"])
+            st.caption(b["description"])
+            if b.get("sources"):
+                st.caption("Sources : " + ", ".join(b["sources"]))
+            if b["statut"] != "brouillon":
+                st.success(f"Ticket {b['numero']} créé, validé par {b['valide_par']}.")
+                continue
+            st.info("Brouillon en attente de validation : aucun ticket n'est créé tant qu'un technicien n'a pas validé.")
+            nom = st.text_input("Technicien validateur", key=f"nom_{draft_id}")
+            if st.button("✅ Valider et créer le ticket", key=f"ok_{draft_id}", disabled=not nom.strip()):
+                try:
+                    t = valider_brouillon(draft_id, nom)
+                    st.success(f"Ticket {t['numero']} créé, validé par {t['valide_par']}.")
+                except Exception as exc:
+                    st.error(f"Création refusée : {exc}")
 
 
 def main() -> None:
@@ -115,6 +143,7 @@ def main() -> None:
             if m.get("steps"):
                 st.caption("Outils appelés : " + " → ".join(m["steps"]))
             render_sources(m.get("sources", []))
+            render_brouillons(m.get("brouillons", []))
 
     question = st.chat_input("Posez votre question sur le document…")
     if not question:
@@ -130,12 +159,14 @@ def main() -> None:
 
     with st.chat_message("assistant"):
         with st.spinner("Recherche et génération en cours…"):
+            brouillons: list[str] = []
             try:
                 if mode == "Agent LangChain":
                     from maintidoc.agent import run_agent
 
                     res = run_agent(question, doc_id=doc_id, history=history)
                     steps = res.steps
+                    brouillons = list(getattr(res, "brouillons", []))
                 else:
                     from maintidoc.rag_pipeline import answer
 
@@ -148,9 +179,10 @@ def main() -> None:
         if steps:
             st.caption("Outils appelés : " + " → ".join(steps))
         render_sources(hits)
+        render_brouillons(brouillons)
 
     st.session_state["messages"].append(
-        {"role": "assistant", "content": text, "sources": hits, "steps": steps}
+        {"role": "assistant", "content": text, "sources": hits, "steps": steps, "brouillons": brouillons}
     )
 
 

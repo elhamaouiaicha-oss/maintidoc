@@ -11,6 +11,7 @@ Chaque outil enregistre ses résultats dans un `SourceBook` qui attribue des
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 
 from langchain_core.tools import tool
@@ -18,6 +19,7 @@ from langchain_ollama import ChatOllama
 
 from . import retrieval
 from .config import settings
+from .mcp_client import INSTRUCTIONS_MCP, charger_outils_mcp_si_disponible
 from .retrieval import Hit
 
 AGENT_PROMPT = """Tu es MaintiDoc, assistant documentaire technique pour la maintenance.
@@ -44,6 +46,16 @@ Méthode :
    explication tirée de tes connaissances générales."""
 
 MAX_CHARS = 1500
+
+COMPLEMENT_MCP = """
+Ces règles complètent les précédentes. L'obligation de consulter les documents
+(outils de recherche) reste valable pour toute question sur le contenu du PDF.
+Pour une question sur l'historique d'un équipement, appelle get_equipment_history
+et cite les interventions par leur identifiant, par exemple [INT-0117], au lieu de [S#].
+Ne dis JAMAIS que tu prépares ou as préparé un ticket sans avoir appelé prepare_ticket :
+c'est cet appel qui enregistre le brouillon, et son résultat te donne l'identifiant BRO-...
+à communiquer. Si l'utilisateur demande un ticket et que l'historique montre une panne
+récurrente, appelle prepare_ticket."""
 
 
 class SourceBook:
@@ -100,15 +112,15 @@ def make_tools(book: SourceBook, doc_id: str | None) -> list:
     return [rechercher_texte, rechercher_tableaux, rechercher_images, lire_page]
 
 
-def _create_agent(model, tools):
+def _create_agent(model, tools, prompt=AGENT_PROMPT):
     try:  # LangChain >= 1.0
         from langchain.agents import create_agent
 
-        return create_agent(model, tools, system_prompt=AGENT_PROMPT)
+        return create_agent(model, tools, system_prompt=prompt)
     except ImportError:  # anciennes versions : agent ReAct de LangGraph
         from langgraph.prebuilt import create_react_agent
 
-        return create_react_agent(model, tools, prompt=AGENT_PROMPT)
+        return create_react_agent(model, tools, prompt=prompt)
 
 
 @dataclass
@@ -116,6 +128,7 @@ class AgentResult:
     text: str
     hits: list[Hit]
     steps: list[str] = field(default_factory=list)  # appels d'outils, pour l'UI
+    brouillons: list[str] = field(default_factory=list)  # tickets en attente de validation
 
 
 def run_agent(
@@ -127,7 +140,12 @@ def run_agent(
     model = ChatOllama(
         model=settings.llm_model, base_url=settings.ollama_host, temperature=0.1
     )
-    agent = _create_agent(model, make_tools(book, doc_id))
+    outils_mcp = charger_outils_mcp_si_disponible()  # [] si le serveur MCP est éteint
+    noms_mcp = {o.name for o in outils_mcp}
+    prompt = AGENT_PROMPT
+    if outils_mcp:
+        prompt += "\n\n" + INSTRUCTIONS_MCP + COMPLEMENT_MCP
+    agent = _create_agent(model, make_tools(book, doc_id) + outils_mcp, prompt)
 
     messages = [(m["role"], m["content"]) for m in (history or [])[-6:]]
     messages.append(("user", question))
@@ -135,12 +153,44 @@ def run_agent(
         {"messages": messages}, config={"recursion_limit": 14}
     )
 
+    # Garde-fou MCP : un petit modèle annonce parfois un ticket sans appeler prepare_ticket.
+    def _a_prepare(res) -> bool:
+        return any(getattr(m, "name", None) == "prepare_ticket" for m in res["messages"])
+
+    relance = False
+    if "prepare_ticket" in noms_mcp and re.search(r"ticket", question, re.I) and not _a_prepare(result):
+        relance = True
+        result = agent.invoke(
+            {
+                "messages": result["messages"]
+                + [
+                    (
+                        "user",
+                        "Tu n'as pas appelé prepare_ticket. Si un ticket est justifié, appelle "
+                        "maintenant prepare_ticket (équipement, titre, description, priorité, "
+                        "sources) puis donne l'identifiant du brouillon. Sinon, explique "
+                        "pourquoi aucun ticket n'est nécessaire.",
+                    )
+                ]
+            },
+            config={"recursion_limit": 14},
+        )
+
     steps = []
     for m in result["messages"]:
         for call in getattr(m, "tool_calls", None) or []:
             steps.append(f"{call['name']}({', '.join(f'{k}={v!r}' for k, v in call['args'].items())})")
 
-    if not book.hits:
+    if relance:
+        steps.append("relance : prepare_ticket n'avait pas été appelé")
+    # Brouillons de tickets lus dans les réponses de l'outil (jamais dans le texte du LLM).
+    brouillons: list[str] = []
+    for m in result["messages"]:
+        if getattr(m, "name", None) == "prepare_ticket":
+            brouillons += re.findall(r"BRO-[0-9A-F]{8}", str(m.content))
+    mcp_utilise = any(getattr(m, "name", None) in noms_mcp for m in result["messages"])
+
+    if not book.hits and not mcp_utilise:
         # Garde-fou : un petit modèle local oublie parfois d'appeler les outils et
         # répond de mémoire avec de fausses citations. On force alors une
         # récupération classique pour que la réponse repose sur le document.
@@ -153,4 +203,10 @@ def run_agent(
     final = result["messages"][-1].content
     if isinstance(final, list):  # contenu par blocs
         final = "".join(b.get("text", "") if isinstance(b, dict) else str(b) for b in final)
-    return AgentResult(text=final.strip(), hits=book.hits, steps=steps)
+    texte = final.strip()
+    if "prepare_ticket" in noms_mcp and not brouillons and re.search(r"ticket", texte, re.I):
+        texte += (
+            "\n\n⚠️ Contrôle MaintiDoc : aucun brouillon de ticket n'a été enregistré dans "
+            "le système. Aucun ticket n'a été préparé."
+        )
+    return AgentResult(text=texte, hits=book.hits, steps=steps, brouillons=brouillons)
