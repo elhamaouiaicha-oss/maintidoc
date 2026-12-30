@@ -1,0 +1,7 @@
+torch
+transformers>=4.56,<5
+peft>=0.17
+trl>=0.23,<0.25
+datasets>=3.0
+accelerate>=1.0
+matplotlib
