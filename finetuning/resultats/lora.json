@@ -1,0 +1,83 @@
+{
+  "scores": {
+    "schema_valide": 1.0,
+    "category": 0.875,
+    "priorite": 0.75,
+    "bloquant": 1.0,
+    "exact": 0.625
+  },
+  "details": [
+    {
+      "tache": "Visite périodique prévue pour la chaîne de transmission en fonctionnement",
+      "attendu": {
+        "category": "mecanique",
+        "priorite": "normale",
+        "bloquant": false
+      },
+      "reponse": "{\"category\": \"mecanique\", \"priorite\": \"normale\", \"bloquant\": false}"
+    },
+    {
+      "tache": "Rupture de l’arbre principal, plus aucune production sur la ligne",
+      "attendu": {
+        "category": "mecanique",
+        "priorite": "critique",
+        "bloquant": true
+      },
+      "reponse": "{\"category\": \"electrique\", \"priorite\": \"critique\", \"bloquant\": true}"
+    },
+    {
+      "tache": "Relais instable à diagnostiquer en priorité, fabrication toujours active",
+      "attendu": {
+        "category": "electrique",
+        "priorite": "haute",
+        "bloquant": false
+      },
+      "reponse": "{\"category\": \"electrique\", \"priorite\": \"haute\", \"bloquant\": false}"
+    },
+    {
+      "tache": "Défaut électrique du départ principal, ligne entière immobilisée",
+      "attendu": {
+        "category": "electrique",
+        "priorite": "critique",
+        "bloquant": true
+      },
+      "reponse": "{\"category\": \"electrique\", \"priorite\": \"haute\", \"bloquant\": true}"
+    },
+    {
+      "tache": "Recenser les thermocouples en stock à l’occasion",
+      "attendu": {
+        "category": "instrumentation",
+        "priorite": "basse",
+        "bloquant": false
+      },
+      "reponse": "{\"category\": \"instrumentation\", \"priorite\": \"normale\", \"bloquant\": false}"
+    },
+    {
+      "tache": "Seule la station de dosage est immobilisée par une sonde défaillante",
+      "attendu": {
+        "category": "instrumentation",
+        "priorite": "haute",
+        "bloquant": true
+      },
+      "reponse": "{\"category\": \"instrumentation\", \"priorite\": \"haute\", \"bloquant\": true}"
+    },
+    {
+      "tache": "Numériser les anciens comptes rendus sans urgence",
+      "attendu": {
+        "category": "documentation",
+        "priorite": "basse",
+        "bloquant": false
+      },
+      "reponse": "{\"category\": \"documentation\", \"priorite\": \"basse\", \"bloquant\": false}"
+    },
+    {
+      "tache": "Audit trimestriel programmé du registre des interventions, activité normale",
+      "attendu": {
+        "category": "documentation",
+        "priorite": "normale",
+        "bloquant": false
+      },
+      "reponse": "{\"category\": \"documentation\", \"priorite\": \"normale\", \"bloquant\": false}"
+    }
+  ]
+}

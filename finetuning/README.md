@@ -45,3 +45,21 @@ python 04_fusion.py
 Les scripts dérivent du TP Qwen-LoRA. Après une modification des scripts ou du corpus, régénérer le notebook avec `python finetuning/notebook.py` depuis la racine.
 
 Les fichiers resultats/base.json, lora.json et fusionne.json contiennent les réponses brutes. Le fichier comparaison.md donne les écarts avant et après LoRA. Une réponse hors schéma échoue sur tous les champs. La validation sert également au choix du checkpoint. Chaque exemple pèse 12,5 points, ce qui limite les conclusions. Aucun score du TP de classification généraliste ne se transpose à ce corpus.
+
+## Résultats Colab vérifiés
+
+| Mesure stricte | Base | LoRA | Fusion |
+|---|---:|---:|---:|
+| Format conforme | 0/8 | 8/8 | 8/8 |
+| Catégorie | 0/8 | 7/8 | 7/8 |
+| Priorité | 0/8 | 6/8 | 5/8 |
+| Bloquant | 0/8 | 8/8 | 8/8 |
+| Trois champs corrects | 0/8 | 5/8 | 5/8 |
+
+Le modèle de base échoue au contrôle du format sur les huit exemples. Le score strict ne mesure donc pas séparément la justesse des valeurs contenues dans ses réponses non conformes. Le taux exact après adaptation atteint 62,5 %.
+
+La rupture de l’arbre principal est classée à tort en électrique au lieu de mécanique. Après fusion, la priorité de ce cas passe de critique à haute. Le score exact reste identique car la catégorie était déjà incorrecte.
+
+[Base](resultats/base.json) · [LoRA](resultats/lora.json) · [Fusion](resultats/fusionne.json)
+
+![Pertes sur les jeux d’entraînement et de validation](resultats/loss.png)

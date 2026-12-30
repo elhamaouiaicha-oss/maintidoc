@@ -1,0 +1,83 @@
+{
+  "scores": {
+    "schema_valide": 0.0,
+    "category": 0.0,
+    "priorite": 0.0,
+    "bloquant": 0.0,
+    "exact": 0.0
+  },
+  "details": [
+    {
+      "tache": "Visite périodique prévue pour la chaîne de transmission en fonctionnement",
+      "attendu": {
+        "category": "mecanique",
+        "priorite": "normale",
+        "bloquant": false
+      },
+      "reponse": "```json\n{\n  \"category\": \"mecanique\",\n  \"priorite\": \"normale\",\n  \"bloquant\": false,\n  \"description\": \"Visite périodique prévue pour la chaîne de transmission en fonctionnement\"\n}\n```"
+    },
+    {
+      "tache": "Rupture de l’arbre principal, plus aucune production sur la ligne",
+      "attendu": {
+        "category": "mecanique",
+        "priorite": "critique",
+        "bloquant": true
+      },
+      "reponse": "```json\n{\n  \"category\": \"instrumentation\",\n  \"priorite\": \"critique\",\n  \"bloquant\": true\n}\n```"
+    },
+    {
+      "tache": "Relais instable à diagnostiquer en priorité, fabrication toujours active",
+      "attendu": {
+        "category": "electrique",
+        "priorite": "haute",
+        "bloquant": false
+      },
+      "reponse": "```json\n{\n  \"category\": \"instrumentation\",\n  \"priorite\": \"normale\",\n  \"bloquant\": false\n}\n```"
+    },
+    {
+      "tache": "Défaut électrique du départ principal, ligne entière immobilisée",
+      "attendu": {
+        "category": "electrique",
+        "priorite": "critique",
+        "bloquant": true
+      },
+      "reponse": "```json\n{\n  \"category\": \"electrique\",\n  \"priorite\": \"haute\",\n  \"bloquant\": true\n}\n```"
+    },
+    {
+      "tache": "Recenser les thermocouples en stock à l’occasion",
+      "attendu": {
+        "category": "instrumentation",
+        "priorite": "basse",
+        "bloquant": false
+      },
+      "reponse": "```json\n{\n  \"category\": \"instrumentation\",\n  \"priorite\": \"normale\",\n  \"bloquant\": false\n}\n```"
+    },
+    {
+      "tache": "Seule la station de dosage est immobilisée par une sonde défaillante",
+      "attendu": {
+        "category": "instrumentation",
+        "priorite": "haute",
+        "bloquant": true
+      },
+      "reponse": "```json\n{\n  \"category\": \"instrumentation\",\n  \"priorite\": \"normale\",\n  \"bloquant\": false\n}\n```"
+    },
+    {
+      "tache": "Numériser les anciens comptes rendus sans urgence",
+      "attendu": {
+        "category": "documentation",
+        "priorite": "basse",
+        "bloquant": false
+      },
+      "reponse": "```json\n{\n  \"category\": \"documentation\",\n  \"priorite\": \"normale\",\n  \"bloquant\": false\n}\n```"
+    },
+    {
+      "tache": "Audit trimestriel programmé du registre des interventions, activité normale",
+      "attendu": {
+        "category": "documentation",
+        "priorite": "normale",
+        "bloquant": false
+      },
+      "reponse": "```json\n{\n  \"category\": \"documentation\",\n  \"priorite\": \"normale\",\n  \"bloquant\": false\n}\n```"
+    }
+  ]
+}
