@@ -11,8 +11,31 @@ def disponible():
     return all((ADAPTER / f).is_file() for f in ("adapter_config.json", "adapter_model.safetensors"))
 
 
+class EspaceInsuffisant(RuntimeError):
+    pass
+
+
+def verifier_cache():
+    from shutil import disk_usage
+    from huggingface_hub import constants, try_to_load_from_cache
+
+    poids = try_to_load_from_cache(BASE, "model.safetensors")
+    if isinstance(poids, str) and Path(poids).is_file():
+        return
+    dossier = Path(constants.HF_HUB_CACHE)
+    dossier.mkdir(parents=True, exist_ok=True)
+    libre = disk_usage(dossier).free / 1e9
+    # 3,09 Go de poids et une marge pour le système.
+    if libre < 4.5:
+        raise EspaceInsuffisant(
+            f"Qwen doit télécharger 3,09 Go. Il reste {libre:.2f} Go sur {dossier.anchor}. "
+            "Libérez de la place pour atteindre 4,5 Go libres, puis réessayez."
+        )
+
+
 @lru_cache(maxsize=1)
 def charger():
+    verifier_cache()
     import torch
     from peft import PeftModel
     from transformers import AutoModelForCausalLM, AutoTokenizer

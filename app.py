@@ -72,8 +72,15 @@ def render_brouillons(ids: list[str]) -> None:
                             st.session_state[cle] = (b["titre"], b["description"], avis)
                         else:
                             st.warning("Classement non conforme. Vérifiez le brouillon manuellement.")
-                    except Exception:
-                        st.warning("Modèle indisponible. Le brouillon reste accessible.")
+                    except tri.EspaceInsuffisant as exc:
+                        st.warning(str(exc))
+                    except ImportError:
+                        st.warning("Dépendances LoRA indisponibles. Vérifiez PEFT, Accelerate et Transformers.")
+                    except Exception as exc:
+                        import logging
+                        logging.getLogger(__name__).exception("Échec du classement LoRA")
+                        st.warning(f"Classement indisponible ({type(exc).__name__}). "
+                                   "Consultez le journal Streamlit. Le brouillon reste accessible.")
                 memo = st.session_state.get(cle)
                 if memo and memo[:2] == (b["titre"], b["description"]):
                     st.caption("Avis expérimental. La priorité du ticket reste inchangée.")
