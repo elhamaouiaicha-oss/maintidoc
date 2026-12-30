@@ -9,7 +9,7 @@ from pathlib import Path
 
 import streamlit as st
 
-from maintidoc import db
+from maintidoc import db, tri
 from maintidoc.config import settings
 from maintidoc.mcp_client import lire_ticket, valider_brouillon
 
@@ -61,6 +61,23 @@ def render_brouillons(ids: list[str]) -> None:
                 st.success(f"Ticket {b['numero']} créé, validé par {b['valide_par']}.")
                 continue
             st.info("Brouillon en attente de validation : aucun ticket n'est créé tant qu'un technicien n'a pas validé.")
+            if tri.disponible():
+                cle = f"avis_{draft_id}"
+                if st.button("Proposer un classement LoRA", key=f"tri_{draft_id}"):
+                    st.session_state.pop(cle, None)
+                    try:
+                        with st.spinner("Analyse du brouillon…"):
+                            avis = tri.suggerer(b)
+                        if avis:
+                            st.session_state[cle] = (b["titre"], b["description"], avis)
+                        else:
+                            st.warning("Classement non conforme. Vérifiez le brouillon manuellement.")
+                    except Exception:
+                        st.warning("Modèle indisponible. Le brouillon reste accessible.")
+                memo = st.session_state.get(cle)
+                if memo and memo[:2] == (b["titre"], b["description"]):
+                    st.caption("Avis expérimental. La priorité du ticket reste inchangée.")
+                    st.json(memo[2])
             nom = st.text_input("Technicien validateur", key=f"nom_{draft_id}")
             if st.button("✅ Valider et créer le ticket", key=f"ok_{draft_id}", disabled=not nom.strip()):
                 try:
