@@ -1,4 +1,6 @@
-# MaintiDoc — Étape 1 : RAG multimodal agentique
+# MaintiDoc — RAG multimodal, fine-tuning et MCP
+
+[Étape 2 — Entraîner Qwen et tester le classement des brouillons](finetuning/README.md)
 
 Application de question-réponse sur des PDF contenant du **texte, des tableaux et des
 figures**. Indexation multimodale dans **PostgreSQL + pgvector**, génération par un
