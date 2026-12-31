@@ -24,6 +24,14 @@ dependencies = [
     # Interface
     "streamlit>=1.40",
     "python-dotenv>=1.0",
+    "fastapi>=0.115,<1",
+    "uvicorn>=0.32",
+    "httpx>=0.27",
+    "qdrant-client>=1.13,<2",
+    "python-telegram-bot>=21,<23",
+    "python-multipart>=0.0.20",
+    "peft>=0.17",
+    "accelerate>=1",
     "mcp[cli]>=1.27,<2",
     "langchain-mcp-adapters>=0.3.2",
 ]

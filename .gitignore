@@ -4,3 +4,12 @@ __pycache__/
 *.pyc
 .pytest_cache/
 data/tickets.json
+
+.local/
+data/uploads/
+data/images/
+data/qdrant/
+data/*.tmp
+*.avant_mcp*
+.env.*
+!.env.example
