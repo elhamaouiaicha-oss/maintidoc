@@ -1,0 +1,972 @@
+{
+  "summary": {
+    "total": 150,
+    "retrieval": 120,
+    "top5": 115,
+    "denied": 30,
+    "median_query_ms": 23.65,
+    "encoding_s": 34.4
+  },
+  "cases": [
+    {
+      "query": "Sur le panneau, quel suivi pour voyant orange ?",
+      "expected": "PAN-01",
+      "split": "train",
+      "rank": 1,
+      "ms": 1821.7
+    },
+    {
+      "query": "Quelle observation pour le repère PAN-01 ?",
+      "expected": "PAN-01",
+      "split": "train",
+      "rank": 1,
+      "ms": 27.7
+    },
+    {
+      "query": "Which record describes the orange light on this panel?",
+      "expected": "PAN-01",
+      "split": "train",
+      "rank": 1,
+      "ms": 29.0
+    },
+    {
+      "query": "Je cherche la fiche PAN-01 concernant voyant orange",
+      "expected": "PAN-01",
+      "split": "train",
+      "rank": 1,
+      "ms": 22.3
+    },
+    {
+      "query": "Sur le panneau, quel suivi pour voyant rouge ?",
+      "expected": "PAN-02",
+      "split": "train",
+      "rank": 1,
+      "ms": 27.6
+    },
+    {
+      "query": "Quelle observation pour le repère PAN-02 ?",
+      "expected": "PAN-02",
+      "split": "train",
+      "rank": 1,
+      "ms": 22.5
+    },
+    {
+      "query": "Which record describes the red light on this panel?",
+      "expected": "PAN-02",
+      "split": "train",
+      "rank": 1,
+      "ms": 22.5
+    },
+    {
+      "query": "Je cherche la fiche PAN-02 concernant voyant rouge",
+      "expected": "PAN-02",
+      "split": "train",
+      "rank": 1,
+      "ms": 21.4
+    },
+    {
+      "query": "Sur le panneau, quel suivi pour voyant vert ?",
+      "expected": "PAN-03",
+      "split": "train",
+      "rank": 1,
+      "ms": 21.2
+    },
+    {
+      "query": "Quelle observation pour le repère PAN-03 ?",
+      "expected": "PAN-03",
+      "split": "train",
+      "rank": 1,
+      "ms": 26.1
+    },
+    {
+      "query": "Which record describes the green light on this panel?",
+      "expected": "PAN-03",
+      "split": "train",
+      "rank": 1,
+      "ms": 22.5
+    },
+    {
+      "query": "Je cherche la fiche PAN-03 concernant voyant vert",
+      "expected": "PAN-03",
+      "split": "train",
+      "rank": 1,
+      "ms": 30.3
+    },
+    {
+      "query": "Sur le panneau, quel suivi pour voyant bleu ?",
+      "expected": "PAN-04",
+      "split": "train",
+      "rank": 1,
+      "ms": 24.8
+    },
+    {
+      "query": "Quelle observation pour le repère PAN-04 ?",
+      "expected": "PAN-04",
+      "split": "train",
+      "rank": 1,
+      "ms": 29.4
+    },
+    {
+      "query": "Which record describes the blue light on this panel?",
+      "expected": "PAN-04",
+      "split": "train",
+      "rank": 1,
+      "ms": 26.9
+    },
+    {
+      "query": "Je cherche la fiche PAN-04 concernant voyant bleu",
+      "expected": "PAN-04",
+      "split": "train",
+      "rank": 1,
+      "ms": 27.8
+    },
+    {
+      "query": "Sur le panneau, quel suivi pour écran ?",
+      "expected": "PAN-05",
+      "split": "val",
+      "rank": 1,
+      "ms": 23.0
+    },
+    {
+      "query": "Quelle observation pour le repère PAN-05 ?",
+      "expected": "PAN-05",
+      "split": "val",
+      "rank": 1,
+      "ms": 26.7
+    },
+    {
+      "query": "Which record describes the screen on this panel?",
+      "expected": "PAN-05",
+      "split": "val",
+      "rank": 1,
+      "ms": 22.7
+    },
+    {
+      "query": "Je cherche la fiche PAN-05 concernant écran",
+      "expected": "PAN-05",
+      "split": "val",
+      "rank": 1,
+      "ms": 21.8
+    },
+    {
+      "query": "Sur le panneau, quel suivi pour alarme sonore ?",
+      "expected": "PAN-06",
+      "split": "train",
+      "rank": 1,
+      "ms": 25.6
+    },
+    {
+      "query": "Quelle observation pour le repère PAN-06 ?",
+      "expected": "PAN-06",
+      "split": "train",
+      "rank": 1,
+      "ms": 25.8
+    },
+    {
+      "query": "Which record describes the audible alarm on this panel?",
+      "expected": "PAN-06",
+      "split": "train",
+      "rank": 1,
+      "ms": 27.9
+    },
+    {
+      "query": "Je cherche la fiche PAN-06 concernant alarme sonore",
+      "expected": "PAN-06",
+      "split": "train",
+      "rank": 1,
+      "ms": 21.7
+    },
+    {
+      "query": "Sur le panneau, quel suivi pour capteur de porte ?",
+      "expected": "PAN-07",
+      "split": "train",
+      "rank": 1,
+      "ms": 21.7
+    },
+    {
+      "query": "Quelle observation pour le repère PAN-07 ?",
+      "expected": "PAN-07",
+      "split": "train",
+      "rank": 1,
+      "ms": 22.4
+    },
+    {
+      "query": "Which record describes the door sensor on this panel?",
+      "expected": "PAN-07",
+      "split": "train",
+      "rank": 1,
+      "ms": 20.4
+    },
+    {
+      "query": "Je cherche la fiche PAN-07 concernant capteur de porte",
+      "expected": "PAN-07",
+      "split": "train",
+      "rank": 1,
+      "ms": 19.4
+    },
+    {
+      "query": "Sur le panneau, quel suivi pour sélecteur ?",
+      "expected": "PAN-08",
+      "split": "train",
+      "rank": 1,
+      "ms": 20.0
+    },
+    {
+      "query": "Quelle observation pour le repère PAN-08 ?",
+      "expected": "PAN-08",
+      "split": "train",
+      "rank": 1,
+      "ms": 19.4
+    },
+    {
+      "query": "Which record describes the selector on this panel?",
+      "expected": "PAN-08",
+      "split": "train",
+      "rank": 1,
+      "ms": 19.4
+    },
+    {
+      "query": "Je cherche la fiche PAN-08 concernant sélecteur",
+      "expected": "PAN-08",
+      "split": "train",
+      "rank": 1,
+      "ms": 19.3
+    },
+    {
+      "query": "Sur le panneau, quel suivi pour bouton ?",
+      "expected": "PAN-09",
+      "split": "train",
+      "rank": 1,
+      "ms": 19.0
+    },
+    {
+      "query": "Quelle observation pour le repère PAN-09 ?",
+      "expected": "PAN-09",
+      "split": "train",
+      "rank": 1,
+      "ms": 19.5
+    },
+    {
+      "query": "Which record describes the button on this panel?",
+      "expected": "PAN-09",
+      "split": "train",
+      "rank": 1,
+      "ms": 23.8
+    },
+    {
+      "query": "Je cherche la fiche PAN-09 concernant bouton",
+      "expected": "PAN-09",
+      "split": "train",
+      "rank": 1,
+      "ms": 19.6
+    },
+    {
+      "query": "Sur le panneau, quel suivi pour afficheur ?",
+      "expected": "PAN-10",
+      "split": "val",
+      "rank": 1,
+      "ms": 19.8
+    },
+    {
+      "query": "Quelle observation pour le repère PAN-10 ?",
+      "expected": "PAN-10",
+      "split": "val",
+      "rank": 1,
+      "ms": 19.1
+    },
+    {
+      "query": "Which record describes the display on this panel?",
+      "expected": "PAN-10",
+      "split": "val",
+      "rank": null,
+      "ms": 27.0
+    },
+    {
+      "query": "Je cherche la fiche PAN-10 concernant afficheur",
+      "expected": "PAN-10",
+      "split": "val",
+      "rank": 1,
+      "ms": 23.8
+    },
+    {
+      "query": "Sur le panneau, quel suivi pour relais ?",
+      "expected": "PAN-11",
+      "split": "train",
+      "rank": 1,
+      "ms": 19.3
+    },
+    {
+      "query": "Quelle observation pour le repère PAN-11 ?",
+      "expected": "PAN-11",
+      "split": "train",
+      "rank": 1,
+      "ms": 21.0
+    },
+    {
+      "query": "Which record describes the relay on this panel?",
+      "expected": "PAN-11",
+      "split": "train",
+      "rank": 1,
+      "ms": 28.4
+    },
+    {
+      "query": "Je cherche la fiche PAN-11 concernant relais",
+      "expected": "PAN-11",
+      "split": "train",
+      "rank": 1,
+      "ms": 24.3
+    },
+    {
+      "query": "Sur le panneau, quel suivi pour minuterie ?",
+      "expected": "PAN-12",
+      "split": "train",
+      "rank": 1,
+      "ms": 46.9
+    },
+    {
+      "query": "Quelle observation pour le repère PAN-12 ?",
+      "expected": "PAN-12",
+      "split": "train",
+      "rank": 1,
+      "ms": 38.8
+    },
+    {
+      "query": "Which record describes the timer on this panel?",
+      "expected": "PAN-12",
+      "split": "train",
+      "rank": 1,
+      "ms": 42.2
+    },
+    {
+      "query": "Je cherche la fiche PAN-12 concernant minuterie",
+      "expected": "PAN-12",
+      "split": "train",
+      "rank": 1,
+      "ms": 27.9
+    },
+    {
+      "query": "Sur le panneau, quel suivi pour compteur ?",
+      "expected": "PAN-13",
+      "split": "train",
+      "rank": 1,
+      "ms": 26.7
+    },
+    {
+      "query": "Quelle observation pour le repère PAN-13 ?",
+      "expected": "PAN-13",
+      "split": "train",
+      "rank": 1,
+      "ms": 23.1
+    },
+    {
+      "query": "Which record describes the counter on this panel?",
+      "expected": "PAN-13",
+      "split": "train",
+      "rank": 2,
+      "ms": 21.4
+    },
+    {
+      "query": "Je cherche la fiche PAN-13 concernant compteur",
+      "expected": "PAN-13",
+      "split": "train",
+      "rank": 1,
+      "ms": 22.8
+    },
+    {
+      "query": "Sur le panneau, quel suivi pour module de communication ?",
+      "expected": "PAN-14",
+      "split": "train",
+      "rank": 1,
+      "ms": 20.8
+    },
+    {
+      "query": "Quelle observation pour le repère PAN-14 ?",
+      "expected": "PAN-14",
+      "split": "train",
+      "rank": 1,
+      "ms": 24.6
+    },
+    {
+      "query": "Which record describes the communication module on this panel?",
+      "expected": "PAN-14",
+      "split": "train",
+      "rank": 1,
+      "ms": 21.9
+    },
+    {
+      "query": "Je cherche la fiche PAN-14 concernant module de communication",
+      "expected": "PAN-14",
+      "split": "train",
+      "rank": 1,
+      "ms": 20.9
+    },
+    {
+      "query": "Sur le panneau, quel suivi pour voyant blanc ?",
+      "expected": "PAN-15",
+      "split": "val",
+      "rank": 1,
+      "ms": 20.2
+    },
+    {
+      "query": "Quelle observation pour le repère PAN-15 ?",
+      "expected": "PAN-15",
+      "split": "val",
+      "rank": 1,
+      "ms": 19.3
+    },
+    {
+      "query": "Which record describes the white light on this panel?",
+      "expected": "PAN-15",
+      "split": "val",
+      "rank": 1,
+      "ms": 20.6
+    },
+    {
+      "query": "Je cherche la fiche PAN-15 concernant voyant blanc",
+      "expected": "PAN-15",
+      "split": "val",
+      "rank": 1,
+      "ms": 23.7
+    },
+    {
+      "query": "Sur le convoyeur, quel suivi pour courroie ?",
+      "expected": "CV-16",
+      "split": "train",
+      "rank": 1,
+      "ms": 22.9
+    },
+    {
+      "query": "Quelle observation pour le repère CV-16 ?",
+      "expected": "CV-16",
+      "split": "train",
+      "rank": 1,
+      "ms": 30.5
+    },
+    {
+      "query": "Which record describes the belt on this conveyor?",
+      "expected": "CV-16",
+      "split": "train",
+      "rank": 5,
+      "ms": 30.0
+    },
+    {
+      "query": "Je cherche la fiche CV-16 concernant courroie",
+      "expected": "CV-16",
+      "split": "train",
+      "rank": 1,
+      "ms": 28.4
+    },
+    {
+      "query": "Sur le convoyeur, quel suivi pour galet ?",
+      "expected": "CV-17",
+      "split": "train",
+      "rank": 1,
+      "ms": 31.8
+    },
+    {
+      "query": "Quelle observation pour le repère CV-17 ?",
+      "expected": "CV-17",
+      "split": "train",
+      "rank": 1,
+      "ms": 35.8
+    },
+    {
+      "query": "Which record describes the roller on this conveyor?",
+      "expected": "CV-17",
+      "split": "train",
+      "rank": null,
+      "ms": 33.3
+    },
+    {
+      "query": "Je cherche la fiche CV-17 concernant galet",
+      "expected": "CV-17",
+      "split": "train",
+      "rank": 1,
+      "ms": 33.0
+    },
+    {
+      "query": "Sur le convoyeur, quel suivi pour codeur ?",
+      "expected": "CV-18",
+      "split": "train",
+      "rank": 1,
+      "ms": 36.2
+    },
+    {
+      "query": "Quelle observation pour le repère CV-18 ?",
+      "expected": "CV-18",
+      "split": "train",
+      "rank": 1,
+      "ms": 26.4
+    },
+    {
+      "query": "Which record describes the encoder on this conveyor?",
+      "expected": "CV-18",
+      "split": "train",
+      "rank": 1,
+      "ms": 28.5
+    },
+    {
+      "query": "Je cherche la fiche CV-18 concernant codeur",
+      "expected": "CV-18",
+      "split": "train",
+      "rank": 1,
+      "ms": 28.3
+    },
+    {
+      "query": "Sur le convoyeur, quel suivi pour moteur ?",
+      "expected": "CV-19",
+      "split": "train",
+      "rank": 1,
+      "ms": 35.2
+    },
+    {
+      "query": "Quelle observation pour le repère CV-19 ?",
+      "expected": "CV-19",
+      "split": "train",
+      "rank": 1,
+      "ms": 30.3
+    },
+    {
+      "query": "Which record describes the drive on this conveyor?",
+      "expected": "CV-19",
+      "split": "train",
+      "rank": null,
+      "ms": 24.0
+    },
+    {
+      "query": "Je cherche la fiche CV-19 concernant moteur",
+      "expected": "CV-19",
+      "split": "train",
+      "rank": 1,
+      "ms": 34.8
+    },
+    {
+      "query": "Sur le convoyeur, quel suivi pour capteur de vitesse ?",
+      "expected": "CV-20",
+      "split": "val",
+      "rank": 1,
+      "ms": 30.5
+    },
+    {
+      "query": "Quelle observation pour le repère CV-20 ?",
+      "expected": "CV-20",
+      "split": "val",
+      "rank": 1,
+      "ms": 30.3
+    },
+    {
+      "query": "Which record describes the speed sensor on this conveyor?",
+      "expected": "CV-20",
+      "split": "val",
+      "rank": 1,
+      "ms": 37.9
+    },
+    {
+      "query": "Je cherche la fiche CV-20 concernant capteur de vitesse",
+      "expected": "CV-20",
+      "split": "val",
+      "rank": 1,
+      "ms": 68.8
+    },
+    {
+      "query": "Sur le convoyeur, quel suivi pour roulement ?",
+      "expected": "CV-21",
+      "split": "train",
+      "rank": 1,
+      "ms": 38.5
+    },
+    {
+      "query": "Quelle observation pour le repère CV-21 ?",
+      "expected": "CV-21",
+      "split": "train",
+      "rank": 1,
+      "ms": 30.8
+    },
+    {
+      "query": "Which record describes the bearing on this conveyor?",
+      "expected": "CV-21",
+      "split": "train",
+      "rank": null,
+      "ms": 29.1
+    },
+    {
+      "query": "Je cherche la fiche CV-21 concernant roulement",
+      "expected": "CV-21",
+      "split": "train",
+      "rank": 1,
+      "ms": 23.3
+    },
+    {
+      "query": "Sur le convoyeur, quel suivi pour guide ?",
+      "expected": "CV-22",
+      "split": "train",
+      "rank": 1,
+      "ms": 22.5
+    },
+    {
+      "query": "Quelle observation pour le repère CV-22 ?",
+      "expected": "CV-22",
+      "split": "train",
+      "rank": 1,
+      "ms": 22.0
+    },
+    {
+      "query": "Which record describes the guide on this conveyor?",
+      "expected": "CV-22",
+      "split": "train",
+      "rank": 1,
+      "ms": 21.7
+    },
+    {
+      "query": "Je cherche la fiche CV-22 concernant guide",
+      "expected": "CV-22",
+      "split": "train",
+      "rank": 1,
+      "ms": 23.8
+    },
+    {
+      "query": "Sur le convoyeur, quel suivi pour tambour ?",
+      "expected": "CV-23",
+      "split": "train",
+      "rank": 1,
+      "ms": 25.4
+    },
+    {
+      "query": "Quelle observation pour le repère CV-23 ?",
+      "expected": "CV-23",
+      "split": "train",
+      "rank": 1,
+      "ms": 20.4
+    },
+    {
+      "query": "Which record describes the drum on this conveyor?",
+      "expected": "CV-23",
+      "split": "train",
+      "rank": 1,
+      "ms": 26.2
+    },
+    {
+      "query": "Je cherche la fiche CV-23 concernant tambour",
+      "expected": "CV-23",
+      "split": "train",
+      "rank": 1,
+      "ms": 20.0
+    },
+    {
+      "query": "Sur le convoyeur, quel suivi pour capteur de présence ?",
+      "expected": "CV-24",
+      "split": "train",
+      "rank": 1,
+      "ms": 20.8
+    },
+    {
+      "query": "Quelle observation pour le repère CV-24 ?",
+      "expected": "CV-24",
+      "split": "train",
+      "rank": 1,
+      "ms": 20.1
+    },
+    {
+      "query": "Which record describes the presence sensor on this conveyor?",
+      "expected": "CV-24",
+      "split": "train",
+      "rank": 1,
+      "ms": 25.7
+    },
+    {
+      "query": "Je cherche la fiche CV-24 concernant capteur de présence",
+      "expected": "CV-24",
+      "split": "train",
+      "rank": 1,
+      "ms": 23.6
+    },
+    {
+      "query": "Sur le convoyeur, quel suivi pour support ?",
+      "expected": "CV-25",
+      "split": "val",
+      "rank": 1,
+      "ms": 24.9
+    },
+    {
+      "query": "Quelle observation pour le repère CV-25 ?",
+      "expected": "CV-25",
+      "split": "val",
+      "rank": 1,
+      "ms": 20.1
+    },
+    {
+      "query": "Which record describes the support on this conveyor?",
+      "expected": "CV-25",
+      "split": "val",
+      "rank": 1,
+      "ms": 20.0
+    },
+    {
+      "query": "Je cherche la fiche CV-25 concernant support",
+      "expected": "CV-25",
+      "split": "val",
+      "rank": 1,
+      "ms": 19.9
+    },
+    {
+      "query": "Sur le convoyeur, quel suivi pour tendeur ?",
+      "expected": "CV-26",
+      "split": "train",
+      "rank": 1,
+      "ms": 21.4
+    },
+    {
+      "query": "Quelle observation pour le repère CV-26 ?",
+      "expected": "CV-26",
+      "split": "train",
+      "rank": 1,
+      "ms": 19.7
+    },
+    {
+      "query": "Which record describes the tensioner on this conveyor?",
+      "expected": "CV-26",
+      "split": "train",
+      "rank": 1,
+      "ms": 20.8
+    },
+    {
+      "query": "Je cherche la fiche CV-26 concernant tendeur",
+      "expected": "CV-26",
+      "split": "train",
+      "rank": 1,
+      "ms": 23.9
+    },
+    {
+      "query": "Sur le convoyeur, quel suivi pour chaîne ?",
+      "expected": "CV-27",
+      "split": "train",
+      "rank": 1,
+      "ms": 21.2
+    },
+    {
+      "query": "Quelle observation pour le repère CV-27 ?",
+      "expected": "CV-27",
+      "split": "train",
+      "rank": 1,
+      "ms": 20.3
+    },
+    {
+      "query": "Which record describes the chain on this conveyor?",
+      "expected": "CV-27",
+      "split": "train",
+      "rank": 1,
+      "ms": 23.8
+    },
+    {
+      "query": "Je cherche la fiche CV-27 concernant chaîne",
+      "expected": "CV-27",
+      "split": "train",
+      "rank": 1,
+      "ms": 26.9
+    },
+    {
+      "query": "Sur le convoyeur, quel suivi pour réducteur ?",
+      "expected": "CV-28",
+      "split": "train",
+      "rank": 1,
+      "ms": 26.4
+    },
+    {
+      "query": "Quelle observation pour le repère CV-28 ?",
+      "expected": "CV-28",
+      "split": "train",
+      "rank": 1,
+      "ms": 25.7
+    },
+    {
+      "query": "Which record describes the gearbox on this conveyor?",
+      "expected": "CV-28",
+      "split": "train",
+      "rank": null,
+      "ms": 26.1
+    },
+    {
+      "query": "Je cherche la fiche CV-28 concernant réducteur",
+      "expected": "CV-28",
+      "split": "train",
+      "rank": 1,
+      "ms": 20.6
+    },
+    {
+      "query": "Sur le convoyeur, quel suivi pour bande ?",
+      "expected": "CV-29",
+      "split": "train",
+      "rank": 1,
+      "ms": 28.8
+    },
+    {
+      "query": "Quelle observation pour le repère CV-29 ?",
+      "expected": "CV-29",
+      "split": "train",
+      "rank": 1,
+      "ms": 20.1
+    },
+    {
+      "query": "Which record describes the belt surface on this conveyor?",
+      "expected": "CV-29",
+      "split": "train",
+      "rank": 2,
+      "ms": 20.5
+    },
+    {
+      "query": "Je cherche la fiche CV-29 concernant bande",
+      "expected": "CV-29",
+      "split": "train",
+      "rank": 1,
+      "ms": 19.7
+    },
+    {
+      "query": "Sur le convoyeur, quel suivi pour capteur de position ?",
+      "expected": "CV-30",
+      "split": "val",
+      "rank": 1,
+      "ms": 19.6
+    },
+    {
+      "query": "Quelle observation pour le repère CV-30 ?",
+      "expected": "CV-30",
+      "split": "val",
+      "rank": 1,
+      "ms": 20.9
+    },
+    {
+      "query": "Which record describes the position sensor on this conveyor?",
+      "expected": "CV-30",
+      "split": "val",
+      "rank": 1,
+      "ms": 19.6
+    },
+    {
+      "query": "Je cherche la fiche CV-30 concernant capteur de position",
+      "expected": "CV-30",
+      "split": "val",
+      "rank": 1,
+      "ms": 19.4
+    },
+    {
+      "acl": "DEMO - CV-30.pdf",
+      "denied": true
+    },
+    {
+      "acl": "DEMO - PAN-01.pdf",
+      "denied": true
+    },
+    {
+      "acl": "DEMO - PAN-02.pdf",
+      "denied": true
+    },
+    {
+      "acl": "DEMO - PAN-03.pdf",
+      "denied": true
+    },
+    {
+      "acl": "DEMO - PAN-04.pdf",
+      "denied": true
+    },
+    {
+      "acl": "DEMO - PAN-05.pdf",
+      "denied": true
+    },
+    {
+      "acl": "DEMO - PAN-06.pdf",
+      "denied": true
+    },
+    {
+      "acl": "DEMO - PAN-07.pdf",
+      "denied": true
+    },
+    {
+      "acl": "DEMO - PAN-08.pdf",
+      "denied": true
+    },
+    {
+      "acl": "DEMO - PAN-09.pdf",
+      "denied": true
+    },
+    {
+      "acl": "DEMO - PAN-10.pdf",
+      "denied": true
+    },
+    {
+      "acl": "DEMO - PAN-11.pdf",
+      "denied": true
+    },
+    {
+      "acl": "DEMO - PAN-12.pdf",
+      "denied": true
+    },
+    {
+      "acl": "DEMO - PAN-13.pdf",
+      "denied": true
+    },
+    {
+      "acl": "DEMO - PAN-14.pdf",
+      "denied": true
+    },
+    {
+      "acl": "DEMO - PAN-15.pdf",
+      "denied": true
+    },
+    {
+      "acl": "DEMO - CV-16.pdf",
+      "denied": true
+    },
+    {
+      "acl": "DEMO - CV-17.pdf",
+      "denied": true
+    },
+    {
+      "acl": "DEMO - CV-18.pdf",
+      "denied": true
+    },
+    {
+      "acl": "DEMO - CV-19.pdf",
+      "denied": true
+    },
+    {
+      "acl": "DEMO - CV-20.pdf",
+      "denied": true
+    },
+    {
+      "acl": "DEMO - CV-21.pdf",
+      "denied": true
+    },
+    {
+      "acl": "DEMO - CV-22.pdf",
+      "denied": true
+    },
+    {
+      "acl": "DEMO - CV-23.pdf",
+      "denied": true
+    },
+    {
+      "acl": "DEMO - CV-24.pdf",
+      "denied": true
+    },
+    {
+      "acl": "DEMO - CV-25.pdf",
+      "denied": true
+    },
+    {
+      "acl": "DEMO - CV-26.pdf",
+      "denied": true
+    },
+    {
+      "acl": "DEMO - CV-27.pdf",
+      "denied": true
+    },
+    {
+      "acl": "DEMO - CV-28.pdf",
+      "denied": true
+    },
+    {
+      "acl": "DEMO - CV-29.pdf",
+      "denied": true
+    }
+  ]
+}

@@ -35,7 +35,7 @@ def serveur(tmp_path_factory):
     old = access.STORE
     access.STORE = donnees / "accounts.json"
     access.initialize()
-    env = {"MAINTIDOC_KEYS": str(access.STORE), **os.environ, "MAINTIDOC_DATA_DIR": str(donnees), "MCP_PORT": str(port)}
+    env = {**os.environ, "MAINTIDOC_KEYS": str(access.STORE), "MAINTIDOC_DATA_DIR": str(donnees), "MCP_PORT": str(port)}
     proc = subprocess.Popen([sys.executable, "-m", "maintidoc.mcp_server"], cwd=RACINE, env=env,
                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     for _ in range(400):
@@ -47,12 +47,18 @@ def serveur(tmp_path_factory):
     else:
         proc.kill()
         pytest.fail("le serveur MCP ne démarre pas")
+    old_url = os.environ.get("MCP_URL")
     os.environ["MCP_URL"] = f"http://127.0.0.1:{port}/mcp"
     import importlib
     import maintidoc.mcp_client as client
     importlib.reload(client)
     yield client, donnees
     access.STORE = old
+    if old_url:
+        os.environ["MCP_URL"] = old_url
+    else:
+        os.environ.pop("MCP_URL", None)
+    importlib.reload(client)
     proc.terminate()
     proc.wait(timeout=10)
 
@@ -182,3 +188,30 @@ def test_chargement_tolerant_sans_serveur(monkeypatch):
     import maintidoc.mcp_client as client
     monkeypatch.setattr(client, "MCP_URL", "http://127.0.0.1:1/mcp")
     assert client.charger_outils_mcp_si_disponible() == []
+
+
+def test_decisions_et_identites(serveur):
+    from maintidoc import access
+    from maintidoc.api import app, limits
+    from fastapi.testclient import TestClient
+    import httpx
+    client, _ = serveur
+    assert httpx.get(client.MCP_URL,trust_env=False).status_code==403
+    limits.clear()
+    api=TestClient(app)
+    def auth(user):
+        return {"Authorization":"Bearer "+access.config()["accounts"][user]["token"]}
+    tech=auth("technicien")
+    draft=api.post("/drafts",headers=tech,json=dict(equipement="POMPE-01",titre="Fuite",description="Exemple"))
+    assert draft.status_code==200
+    identifier=draft.json()["id"]
+    assert draft.json()["owner"]=="technicien"
+    path="/drafts/"+identifier
+    view=api.get(path,headers=tech).json()
+    assert api.get(path,headers=auth("lecteur")).status_code==403
+    body=dict(confirmed=True,approval_token=view["cancel"])
+    assert api.post(path+"/approve",headers=tech,json=body).status_code==409
+    assert api.post(path+"/cancel",headers=auth("local"),json=body).status_code==409
+    assert api.post(path+"/cancel",headers=tech,json=body).json()["statut"]=="annulé"
+    body["approval_token"]=view["approve"]
+    assert api.post(path+"/approve",headers=tech,json=body).status_code==409
