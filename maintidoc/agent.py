@@ -138,11 +138,17 @@ def run_agent(
 ) -> AgentResult:
     book = SourceBook()
     model = ChatOllama(
-        model=settings.llm_model, base_url=settings.ollama_host, temperature=0.1
+        model=settings.llm_model, base_url=settings.ollama_host, temperature=0.1, num_predict=500
     )
-    outils_mcp = charger_outils_mcp_si_disponible()  # [] si le serveur MCP est éteint
+    from .access import roles
+    outils_mcp = charger_outils_mcp_si_disponible() if "atelier" in roles() else []
+    if not re.search(r"\b(ticket|tickets|brouillon)\b", question, re.I) or re.search(
+        r"\b(sans|pas|annuler|supprimer)\b", question, re.I
+    ):
+        outils_mcp = [o for o in outils_mcp if o.name != "prepare_ticket"]
     noms_mcp = {o.name for o in outils_mcp}
-    prompt = AGENT_PROMPT
+    from .workflow import POLICY
+    prompt = POLICY + AGENT_PROMPT
     if outils_mcp:
         prompt += "\n\n" + INSTRUCTIONS_MCP + COMPLEMENT_MCP
     agent = _create_agent(model, make_tools(book, doc_id) + outils_mcp, prompt)

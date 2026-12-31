@@ -9,7 +9,7 @@ from pathlib import Path
 
 import streamlit as st
 
-from maintidoc import db, tri
+from maintidoc import db, tri, access
 from maintidoc.config import settings
 from maintidoc.mcp_client import lire_ticket, valider_brouillon
 
@@ -45,7 +45,7 @@ def render_sources(hits: list[dict]) -> None:
 
 def render_brouillons(ids: list[str]) -> None:
     """Validation humaine : l'agent prépare un brouillon, le technicien décide de le créer."""
-    for draft_id in ids:
+    for draft_id in dict.fromkeys(ids):
         try:
             b = lire_ticket(draft_id)
         except Exception as exc:
@@ -57,6 +57,9 @@ def render_brouillons(ids: list[str]) -> None:
             st.caption(b["description"])
             if b.get("sources"):
                 st.caption("Sources : " + ", ".join(b["sources"]))
+            if b["statut"] == "annulé":
+                st.warning("Brouillon annulé.")
+                continue
             if b["statut"] != "brouillon":
                 st.success(f"Ticket {b['numero']} créé, validé par {b['valide_par']}.")
                 continue
@@ -85,16 +88,42 @@ def render_brouillons(ids: list[str]) -> None:
                 if memo and memo[:2] == (b["titre"], b["description"]):
                     st.caption("Avis expérimental. La priorité du ticket reste inchangée.")
                     st.json(memo[2])
-            nom = st.text_input("Technicien validateur", key=f"nom_{draft_id}")
-            if st.button("✅ Valider et créer le ticket", key=f"ok_{draft_id}", disabled=not nom.strip()):
+            fingerprint = access.digest(b)
+            st.caption(f"Compte connecté · {access.actor.get()}")
+            confirm = st.checkbox("Je confirme ce contenu exact", key=f"confirm_{fingerprint}")
+            ok = st.button("Valider et créer le ticket", key=f"ok_{fingerprint}", disabled=not confirm)
+            cancel = st.button("Annuler le brouillon", key=f"cancel_{fingerprint}")
+            if (ok and confirm) or cancel:
                 try:
-                    t = valider_brouillon(draft_id, nom)
-                    st.success(f"Ticket {t['numero']} créé, validé par {t['valide_par']}.")
-                except Exception as exc:
-                    st.error(f"Création refusée : {exc}")
+                    signed = access.issue("cancel" if cancel else "approve", fingerprint)
+                    valider_brouillon(draft_id, signed, cancel)
+                    st.rerun()
+                except Exception:
+                    st.error("Décision refusée. Rechargez et vérifiez le contenu du brouillon.")
 
 
 def main() -> None:
+    with st.sidebar:
+        st.header("Accès MaintiDoc")
+        key = st.text_input("Clé personnelle", type="password", key="credential")
+        if not key:
+            st.info("Utilisez votre clé locale attribuée par l’administrateur.")
+            st.stop()
+        try:
+            user = access.authenticate(key)
+        except PermissionError:
+            st.error("Clé invalide.")
+            st.stop()
+        access.actor.set(user)
+        if st.session_state.get("account") != user:
+            for field in list(st.session_state):
+                if field != "credential":
+                    del st.session_state[field]
+            st.session_state.account = user
+        st.caption(f"Connecté · {user}")
+        if st.button("Déconnexion", on_click=st.session_state.clear):
+            st.stop()
+
     try:
         _init()
     except Exception as exc:
@@ -110,12 +139,24 @@ def main() -> None:
     # ---------------------------------------------------------------- barre latérale
     with st.sidebar:
         st.header("1. Document")
-        uploaded = st.file_uploader("Charger un PDF", type=["pdf"])
+        admin = "admin" in access.roles()
+        uploaded = st.file_uploader("Charger un PDF", type=["pdf"]) if admin else None
+        if uploaded:
+            group = st.selectbox("Accès au PDF", ["atelier","admin","public"])
+            version = st.text_input("Version du document", "1", max_chars=30)
+            family = st.text_input("Famille", "autre", max_chars=60)
         if uploaded is not None and st.button("Indexer ce PDF", type="primary"):
             from maintidoc.ingestion import ingest_pdf
 
             settings.uploads_dir.mkdir(parents=True, exist_ok=True)
-            target = settings.uploads_dir / uploaded.name
+            import hashlib
+            import re
+            if uploaded.size > 25_000_000 or not uploaded.getvalue().startswith(b"%PDF"):
+                st.error("PDF attendu, 25 Mo maximum.")
+                st.stop()
+            folder = settings.uploads_dir / hashlib.sha256(uploaded.getbuffer()).hexdigest()
+            folder.mkdir(exist_ok=True)
+            target = folder / re.sub(r"[^\w .-]", "_", Path(uploaded.name).name)
             target.write_bytes(uploaded.getbuffer())
             bar = st.progress(0.0)
             status = st.empty()
@@ -125,7 +166,7 @@ def main() -> None:
                 status.caption(msg)
 
             try:
-                stats = ingest_pdf(target, progress)
+                stats = ingest_pdf(target, progress, group=group, version=version, family=family)
                 st.success(
                     f"{stats['text_chunks']} passages, {stats['tables']} tableaux, "
                     f"{stats['images']} images indexés."
@@ -137,7 +178,7 @@ def main() -> None:
         docs = _documents()
         options = {"Tous les documents": None}
         options.update(
-            {f"{d['filename']} ({d['n_pages']} p., {d['n_images']} img.)": d["doc_id"] for d in docs}
+            {f"{d['filename']} · v{d['metadata'].get('version','1')} · {d['doc_id'][:6]} ({d['n_pages']} p., {d['n_images']} img.)": d["doc_id"] for d in docs}
         )
         labels = list(options)
         default = 0
@@ -148,6 +189,9 @@ def main() -> None:
         choice = st.selectbox("Document interrogé", labels, index=default)
         doc_id = options[choice]
 
+        photo = st.file_uploader("Photographie à analyser", type=["jpg","jpeg","png","webp"])
+        if photo:
+            st.caption("La photo est analysée localement. Retirez-la pour revenir au mode agent.")
         st.header("2. Mode")
         mode = st.radio(
             "Pipeline",
@@ -159,6 +203,19 @@ def main() -> None:
         if st.button("Effacer la conversation"):
             st.session_state["messages"] = []
 
+    if st.session_state.get("scope") != doc_id:
+        st.session_state["messages"] = []
+        st.session_state["scope"] = doc_id
+    if "atelier" in access.roles():
+        with st.expander("Historique et tickets ouverts"):
+            from maintidoc.mcp_client import call
+            equip = st.text_input("Identifiant de l’équipement", placeholder="CONVOYEUR-02")
+            if st.button("Consulter", disabled=not equip.strip()):
+                try:
+                    st.json(call("get_equipment_history", equipement=equip))
+                    st.json(call("get_open_tickets", equipment_id=equip))
+                except Exception:
+                    st.warning("Équipement inconnu ou serveur MCP inaccessible.")
     # ------------------------------------------------------------------ conversation
     st.session_state.setdefault("messages", [])
     for m in st.session_state["messages"]:
@@ -169,7 +226,7 @@ def main() -> None:
             render_sources(m.get("sources", []))
             render_brouillons(m.get("brouillons", []))
 
-    question = st.chat_input("Posez votre question sur le document…")
+    question = st.chat_input("Question sur un document, une photo ou une intervention…", max_chars=2000)
     if not question:
         return
     if not docs:
@@ -185,20 +242,17 @@ def main() -> None:
         with st.spinner("Recherche et génération en cours…"):
             brouillons: list[str] = []
             try:
-                if mode == "Agent LangChain":
-                    from maintidoc.agent import run_agent
-
-                    res = run_agent(question, doc_id=doc_id, history=history)
-                    steps = res.steps
-                    brouillons = list(getattr(res, "brouillons", []))
-                else:
-                    from maintidoc.rag_pipeline import answer
-
-                    res = answer(question, doc_id=doc_id, history=history)
-                    steps = []
-                text, hits = res.text, [h.to_dict() for h in res.hits]
-            except Exception as exc:
-                text, hits, steps = f"Erreur : {exc}\n\nOllama est-il lancé et les modèles téléchargés ?", [], []
+                from maintidoc.workflow import run
+                result = run(question, doc_id, photo.getvalue() if photo else None,
+                             history, mode == "Agent LangChain")
+                answer = result["answer"]
+                text = answer.text
+                if answer.incertitudes:
+                    text += "\n\n" + " · ".join(answer.incertitudes)
+                hits = [h.to_dict() for h in getattr(result.get("result"), "hits", [])]
+                steps, brouillons = answer.etapes, answer.brouillons
+            except Exception:
+                text, hits, steps = "Analyse indisponible. Vérifiez la photo, Ollama et les services locaux.", [], []
         st.markdown(text)
         if steps:
             st.caption("Outils appelés : " + " → ".join(steps))

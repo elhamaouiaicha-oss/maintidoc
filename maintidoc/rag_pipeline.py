@@ -44,13 +44,14 @@ def answer(
 ) -> RagAnswer:
     hits = retrieval.retrieve(question, k_text=k_text, k_images=k_images, doc_id=doc_id)
     context = format_context(hits) if hits else "(aucun passage trouvé)"
-    messages = [{"role": "system", "content": SYSTEM_PROMPT}]
+    from .workflow import POLICY
+    messages = [{"role": "system", "content": POLICY + SYSTEM_PROMPT}]
     for m in (history or [])[-6:]:  # contexte conversationnel borné
         messages.append({"role": m["role"], "content": m["content"]})
     messages.append(
         {"role": "user", "content": f"Contexte :\n{context}\n\nQuestion : {question}"}
     )
-    client = ollama.Client(host=settings.ollama_host)
+    client = ollama.Client(host=settings.ollama_host, timeout=300)
     resp = client.chat(
         model=settings.llm_model, messages=messages, options={"temperature": 0.1}
     )
