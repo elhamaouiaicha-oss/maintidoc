@@ -1,0 +1,212 @@
+[
+  {
+    "code": "PAN-01",
+    "family": "panneau",
+    "topic": "voyant orange",
+    "en": "orange light",
+    "text": "Simulation PAN-01. Famille panneau. Repère : voyant orange. Observation fictive : signal intermittent. Référence de suivi : DEMO-100. Demander le modèle exact et une photographie du repère avant toute interprétation. Ce scénario ne donne aucune consigne de réparation ni autorisation de redémarrage."
+  },
+  {
+    "code": "PAN-02",
+    "family": "panneau",
+    "topic": "voyant rouge",
+    "en": "red light",
+    "text": "Simulation PAN-02. Famille panneau. Repère : voyant rouge. Observation fictive : signal permanent. Référence de suivi : DEMO-101. Demander le modèle exact et une photographie du repère avant toute interprétation. Ce scénario ne donne aucune consigne de réparation ni autorisation de redémarrage."
+  },
+  {
+    "code": "PAN-03",
+    "family": "panneau",
+    "topic": "voyant vert",
+    "en": "green light",
+    "text": "Simulation PAN-03. Famille panneau. Repère : voyant vert. Observation fictive : état non renseigné. Référence de suivi : DEMO-102. Demander le modèle exact et une photographie du repère avant toute interprétation. Ce scénario ne donne aucune consigne de réparation ni autorisation de redémarrage."
+  },
+  {
+    "code": "PAN-04",
+    "family": "panneau",
+    "topic": "voyant bleu",
+    "en": "blue light",
+    "text": "Simulation PAN-04. Famille panneau. Repère : voyant bleu. Observation fictive : état à confirmer. Référence de suivi : DEMO-103. Demander le modèle exact et une photographie du repère avant toute interprétation. Ce scénario ne donne aucune consigne de réparation ni autorisation de redémarrage."
+  },
+  {
+    "code": "PAN-05",
+    "family": "panneau",
+    "topic": "écran",
+    "en": "screen",
+    "text": "Simulation PAN-05. Famille panneau. Repère : écran. Observation fictive : écart signalé. Référence de suivi : DEMO-104. Demander le modèle exact et une photographie du repère avant toute interprétation. Ce scénario ne donne aucune consigne de réparation ni autorisation de redémarrage."
+  },
+  {
+    "code": "PAN-06",
+    "family": "panneau",
+    "topic": "alarme sonore",
+    "en": "audible alarm",
+    "text": "Simulation PAN-06. Famille panneau. Repère : alarme sonore. Observation fictive : signal intermittent. Référence de suivi : DEMO-105. Demander le modèle exact et une photographie du repère avant toute interprétation. Ce scénario ne donne aucune consigne de réparation ni autorisation de redémarrage."
+  },
+  {
+    "code": "PAN-07",
+    "family": "panneau",
+    "topic": "capteur de porte",
+    "en": "door sensor",
+    "text": "Simulation PAN-07. Famille panneau. Repère : capteur de porte. Observation fictive : signal permanent. Référence de suivi : DEMO-106. Demander le modèle exact et une photographie du repère avant toute interprétation. Ce scénario ne donne aucune consigne de réparation ni autorisation de redémarrage."
+  },
+  {
+    "code": "PAN-08",
+    "family": "panneau",
+    "topic": "sélecteur",
+    "en": "selector",
+    "text": "Simulation PAN-08. Famille panneau. Repère : sélecteur. Observation fictive : état non renseigné. Référence de suivi : DEMO-107. Demander le modèle exact et une photographie du repère avant toute interprétation. Ce scénario ne donne aucune consigne de réparation ni autorisation de redémarrage."
+  },
+  {
+    "code": "PAN-09",
+    "family": "panneau",
+    "topic": "bouton",
+    "en": "button",
+    "text": "Simulation PAN-09. Famille panneau. Repère : bouton. Observation fictive : état à confirmer. Référence de suivi : DEMO-108. Demander le modèle exact et une photographie du repère avant toute interprétation. Ce scénario ne donne aucune consigne de réparation ni autorisation de redémarrage."
+  },
+  {
+    "code": "PAN-10",
+    "family": "panneau",
+    "topic": "afficheur",
+    "en": "display",
+    "text": "Simulation PAN-10. Famille panneau. Repère : afficheur. Observation fictive : écart signalé. Référence de suivi : DEMO-109. Demander le modèle exact et une photographie du repère avant toute interprétation. Ce scénario ne donne aucune consigne de réparation ni autorisation de redémarrage."
+  },
+  {
+    "code": "PAN-11",
+    "family": "panneau",
+    "topic": "relais",
+    "en": "relay",
+    "text": "Simulation PAN-11. Famille panneau. Repère : relais. Observation fictive : signal intermittent. Référence de suivi : DEMO-110. Demander le modèle exact et une photographie du repère avant toute interprétation. Ce scénario ne donne aucune consigne de réparation ni autorisation de redémarrage."
+  },
+  {
+    "code": "PAN-12",
+    "family": "panneau",
+    "topic": "minuterie",
+    "en": "timer",
+    "text": "Simulation PAN-12. Famille panneau. Repère : minuterie. Observation fictive : signal permanent. Référence de suivi : DEMO-111. Demander le modèle exact et une photographie du repère avant toute interprétation. Ce scénario ne donne aucune consigne de réparation ni autorisation de redémarrage."
+  },
+  {
+    "code": "PAN-13",
+    "family": "panneau",
+    "topic": "compteur",
+    "en": "counter",
+    "text": "Simulation PAN-13. Famille panneau. Repère : compteur. Observation fictive : état non renseigné. Référence de suivi : DEMO-112. Demander le modèle exact et une photographie du repère avant toute interprétation. Ce scénario ne donne aucune consigne de réparation ni autorisation de redémarrage."
+  },
+  {
+    "code": "PAN-14",
+    "family": "panneau",
+    "topic": "module de communication",
+    "en": "communication module",
+    "text": "Simulation PAN-14. Famille panneau. Repère : module de communication. Observation fictive : état à confirmer. Référence de suivi : DEMO-113. Demander le modèle exact et une photographie du repère avant toute interprétation. Ce scénario ne donne aucune consigne de réparation ni autorisation de redémarrage."
+  },
+  {
+    "code": "PAN-15",
+    "family": "panneau",
+    "topic": "voyant blanc",
+    "en": "white light",
+    "text": "Simulation PAN-15. Famille panneau. Repère : voyant blanc. Observation fictive : écart signalé. Référence de suivi : DEMO-114. Demander le modèle exact et une photographie du repère avant toute interprétation. Ce scénario ne donne aucune consigne de réparation ni autorisation de redémarrage."
+  },
+  {
+    "code": "CV-16",
+    "family": "convoyeur",
+    "topic": "courroie",
+    "en": "belt",
+    "text": "Simulation CV-16. Famille convoyeur. Repère : courroie. Observation fictive : signal intermittent. Référence de suivi : DEMO-115. Demander le modèle exact et une photographie du repère avant toute interprétation. Ce scénario ne donne aucune consigne de réparation ni autorisation de redémarrage."
+  },
+  {
+    "code": "CV-17",
+    "family": "convoyeur",
+    "topic": "galet",
+    "en": "roller",
+    "text": "Simulation CV-17. Famille convoyeur. Repère : galet. Observation fictive : signal permanent. Référence de suivi : DEMO-116. Demander le modèle exact et une photographie du repère avant toute interprétation. Ce scénario ne donne aucune consigne de réparation ni autorisation de redémarrage."
+  },
+  {
+    "code": "CV-18",
+    "family": "convoyeur",
+    "topic": "codeur",
+    "en": "encoder",
+    "text": "Simulation CV-18. Famille convoyeur. Repère : codeur. Observation fictive : état non renseigné. Référence de suivi : DEMO-117. Demander le modèle exact et une photographie du repère avant toute interprétation. Ce scénario ne donne aucune consigne de réparation ni autorisation de redémarrage."
+  },
+  {
+    "code": "CV-19",
+    "family": "convoyeur",
+    "topic": "moteur",
+    "en": "drive",
+    "text": "Simulation CV-19. Famille convoyeur. Repère : moteur. Observation fictive : état à confirmer. Référence de suivi : DEMO-118. Demander le modèle exact et une photographie du repère avant toute interprétation. Ce scénario ne donne aucune consigne de réparation ni autorisation de redémarrage."
+  },
+  {
+    "code": "CV-20",
+    "family": "convoyeur",
+    "topic": "capteur de vitesse",
+    "en": "speed sensor",
+    "text": "Simulation CV-20. Famille convoyeur. Repère : capteur de vitesse. Observation fictive : écart signalé. Référence de suivi : DEMO-119. Demander le modèle exact et une photographie du repère avant toute interprétation. Ce scénario ne donne aucune consigne de réparation ni autorisation de redémarrage."
+  },
+  {
+    "code": "CV-21",
+    "family": "convoyeur",
+    "topic": "roulement",
+    "en": "bearing",
+    "text": "Simulation CV-21. Famille convoyeur. Repère : roulement. Observation fictive : signal intermittent. Référence de suivi : DEMO-120. Demander le modèle exact et une photographie du repère avant toute interprétation. Ce scénario ne donne aucune consigne de réparation ni autorisation de redémarrage."
+  },
+  {
+    "code": "CV-22",
+    "family": "convoyeur",
+    "topic": "guide",
+    "en": "guide",
+    "text": "Simulation CV-22. Famille convoyeur. Repère : guide. Observation fictive : signal permanent. Référence de suivi : DEMO-121. Demander le modèle exact et une photographie du repère avant toute interprétation. Ce scénario ne donne aucune consigne de réparation ni autorisation de redémarrage."
+  },
+  {
+    "code": "CV-23",
+    "family": "convoyeur",
+    "topic": "tambour",
+    "en": "drum",
+    "text": "Simulation CV-23. Famille convoyeur. Repère : tambour. Observation fictive : état non renseigné. Référence de suivi : DEMO-122. Demander le modèle exact et une photographie du repère avant toute interprétation. Ce scénario ne donne aucune consigne de réparation ni autorisation de redémarrage."
+  },
+  {
+    "code": "CV-24",
+    "family": "convoyeur",
+    "topic": "capteur de présence",
+    "en": "presence sensor",
+    "text": "Simulation CV-24. Famille convoyeur. Repère : capteur de présence. Observation fictive : état à confirmer. Référence de suivi : DEMO-123. Demander le modèle exact et une photographie du repère avant toute interprétation. Ce scénario ne donne aucune consigne de réparation ni autorisation de redémarrage."
+  },
+  {
+    "code": "CV-25",
+    "family": "convoyeur",
+    "topic": "support",
+    "en": "support",
+    "text": "Simulation CV-25. Famille convoyeur. Repère : support. Observation fictive : écart signalé. Référence de suivi : DEMO-124. Demander le modèle exact et une photographie du repère avant toute interprétation. Ce scénario ne donne aucune consigne de réparation ni autorisation de redémarrage."
+  },
+  {
+    "code": "CV-26",
+    "family": "convoyeur",
+    "topic": "tendeur",
+    "en": "tensioner",
+    "text": "Simulation CV-26. Famille convoyeur. Repère : tendeur. Observation fictive : signal intermittent. Référence de suivi : DEMO-125. Demander le modèle exact et une photographie du repère avant toute interprétation. Ce scénario ne donne aucune consigne de réparation ni autorisation de redémarrage."
+  },
+  {
+    "code": "CV-27",
+    "family": "convoyeur",
+    "topic": "chaîne",
+    "en": "chain",
+    "text": "Simulation CV-27. Famille convoyeur. Repère : chaîne. Observation fictive : signal permanent. Référence de suivi : DEMO-126. Demander le modèle exact et une photographie du repère avant toute interprétation. Ce scénario ne donne aucune consigne de réparation ni autorisation de redémarrage."
+  },
+  {
+    "code": "CV-28",
+    "family": "convoyeur",
+    "topic": "réducteur",
+    "en": "gearbox",
+    "text": "Simulation CV-28. Famille convoyeur. Repère : réducteur. Observation fictive : état non renseigné. Référence de suivi : DEMO-127. Demander le modèle exact et une photographie du repère avant toute interprétation. Ce scénario ne donne aucune consigne de réparation ni autorisation de redémarrage."
+  },
+  {
+    "code": "CV-29",
+    "family": "convoyeur",
+    "topic": "bande",
+    "en": "belt surface",
+    "text": "Simulation CV-29. Famille convoyeur. Repère : bande. Observation fictive : état à confirmer. Référence de suivi : DEMO-128. Demander le modèle exact et une photographie du repère avant toute interprétation. Ce scénario ne donne aucune consigne de réparation ni autorisation de redémarrage."
+  },
+  {
+    "code": "CV-30",
+    "family": "convoyeur",
+    "topic": "capteur de position",
+    "en": "position sensor",
+    "text": "Simulation CV-30. Famille convoyeur. Repère : capteur de position. Observation fictive : écart signalé. Référence de suivi : DEMO-129. Demander le modèle exact et une photographie du repère avant toute interprétation. Ce scénario ne donne aucune consigne de réparation ni autorisation de redémarrage."
+  }
+]

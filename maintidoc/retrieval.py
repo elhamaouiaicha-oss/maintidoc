@@ -96,10 +96,19 @@ def search_passages(
     kinds: Sequence[str] = ("text",),
 ) -> list[Hit]:
     """Recherche texte -> texte (BGE-M3) restreinte aux types demandés."""
+    import os
+    from .ranking import rerank
+    count = k
+    if os.getenv("RERANK_MODE", "off") != "off":
+        k = max(12, k)
     qv = models.embed_query(query)
     with db.connect() as conn:
-        rows = db.search_chunks(conn, qv, k=k, doc_id=doc_id, kinds=kinds)
-    return [_chunk_to_hit(r) for r in rows]
+        if os.getenv("QDRANT_URL"):
+            from .qindex import search
+            rows = search(conn, qv, k, doc_id, kinds)
+        else:
+            rows = db.search_chunks(conn, qv, k=k, doc_id=doc_id, kinds=kinds)
+    return rerank(query, [_chunk_to_hit(r) for r in rows])[:count]
 
 
 def search_images(query: str, k: int = 3, doc_id: str | None = None) -> list[Hit]:
