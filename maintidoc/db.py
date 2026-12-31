@@ -11,6 +11,7 @@ from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
 from .config import settings
+from .access import roles
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS documents (
@@ -131,10 +132,11 @@ def insert_image(
 # ------------------------------------------------------------------ lecture
 def list_documents(conn: psycopg.Connection) -> list[dict[str, Any]]:
     return conn.execute(
-        "SELECT d.doc_id, d.filename, d.n_pages, "
+        "SELECT d.doc_id, d.filename, d.n_pages, d.metadata, "
         "(SELECT count(*) FROM chunks c WHERE c.doc_id = d.doc_id) AS n_chunks, "
         "(SELECT count(*) FROM images i WHERE i.doc_id = d.doc_id) AS n_images "
-        "FROM documents d ORDER BY d.created_at DESC"
+        "FROM documents d WHERE COALESCE(d.metadata->>'group','public') = ANY(%s) "
+        "ORDER BY d.created_at DESC", (roles(),)
     ).fetchall()
 
 
@@ -150,12 +152,13 @@ def search_chunks(
         SELECT id, doc_id, kind, page, content, metadata,
                1 - (embedding <=> %(q)s) AS score
         FROM chunks
-        WHERE (%(doc)s::text IS NULL OR doc_id = %(doc)s)
+        WHERE doc_id IN (SELECT doc_id FROM documents WHERE COALESCE(metadata->>'group','public') = ANY(%(groups)s))
+          AND (%(doc)s::text IS NULL OR doc_id = %(doc)s)
           AND kind = ANY(%(kinds)s)
         ORDER BY embedding <=> %(q)s
         LIMIT %(k)s
         """,
-        {"q": Vector(query_vec), "doc": doc_id, "kinds": list(kinds), "k": k},
+        {"groups": roles(), "q": Vector(query_vec), "doc": doc_id, "kinds": list(kinds), "k": k},
     ).fetchall()
 
 
@@ -170,19 +173,21 @@ def search_images(
         SELECT id, doc_id, page, path, caption, description, metadata,
                1 - (clip_embedding <=> %(q)s) AS score
         FROM images
-        WHERE (%(doc)s::text IS NULL OR doc_id = %(doc)s)
+        WHERE doc_id IN (SELECT doc_id FROM documents WHERE COALESCE(metadata->>'group','public') = ANY(%(groups)s))
+          AND (%(doc)s::text IS NULL OR doc_id = %(doc)s)
         ORDER BY clip_embedding <=> %(q)s
         LIMIT %(k)s
         """,
-        {"q": Vector(clip_vec), "doc": doc_id, "k": k},
+        {"groups": roles(), "q": Vector(clip_vec), "doc": doc_id, "k": k},
     ).fetchall()
 
 
 def get_image(conn: psycopg.Connection, image_id: int) -> dict[str, Any] | None:
     return conn.execute(
         "SELECT id, doc_id, page, path, caption, description, metadata "
-        "FROM images WHERE id = %s",
-        (image_id,),
+        "FROM images WHERE id = %s AND doc_id IN (SELECT doc_id FROM documents "
+        "WHERE COALESCE(metadata->>'group','public') = ANY(%s))",
+        (image_id, roles()),
     ).fetchone()
 
 
@@ -191,7 +196,8 @@ def get_page_chunks(
 ) -> list[dict[str, Any]]:
     return conn.execute(
         "SELECT id, doc_id, kind, page, content, metadata FROM chunks "
-        "WHERE (%(doc)s::text IS NULL OR doc_id = %(doc)s) AND page = %(p)s "
+        "WHERE doc_id IN (SELECT doc_id FROM documents WHERE COALESCE(metadata->>'group','public') = ANY(%(groups)s)) "
+        "AND (%(doc)s::text IS NULL OR doc_id = %(doc)s) AND page = %(p)s "
         "ORDER BY id",
-        {"doc": doc_id, "p": page},
+        {"groups": roles(), "doc": doc_id, "p": page},
     ).fetchall()

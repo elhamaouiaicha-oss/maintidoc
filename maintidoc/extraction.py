@@ -162,6 +162,21 @@ def parse_text(path: str | Path) -> list[tuple[int, str]]:
     from llama_index.readers.file import PyMuPDFReader
 
     docs = PyMuPDFReader().load_data(Path(path))  # un Document par page
+    import os
+    import subprocess
+    import shutil
+    if shutil.which("tesseract"):
+        with fitz.open(path) as pdf:
+            for idx, doc in enumerate(docs):
+                if len(doc.get_content().strip()) >= 30:
+                    continue
+                page = pdf[idx]
+                pix = page.get_pixmap(matrix=fitz.Matrix(2, 2), colorspace=fitz.csGRAY)
+                result = subprocess.run(["tesseract", "stdin", "stdout", "-l",
+                                         os.getenv("OCR_LANG", "fra+eng")],
+                                        input=pix.tobytes("png"), capture_output=True, timeout=45)
+                if result.returncode == 0 and result.stdout.strip():
+                    doc.set_content(result.stdout.decode("utf8"))
     splitter = SentenceSplitter(
         chunk_size=settings.chunk_size,
         chunk_overlap=settings.chunk_overlap,

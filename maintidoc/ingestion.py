@@ -48,10 +48,19 @@ def build_chunk_rows(extracted: ExtractedPDF) -> list[dict]:
     return rows
 
 
-def ingest_pdf(path: str | Path, progress: Progress | None = None) -> dict:
+def ingest_pdf(path: str | Path, progress: Progress | None = None, *, group="atelier", version="1", family="autre") -> dict:
     """Indexe un PDF. Ré-indexer le même fichier remplace son contenu."""
     progress = progress or _noop
+    from .access import roles
+    if "admin" not in roles() or group not in ("public", "atelier", "admin"):
+        raise PermissionError("Indexation réservée à l’administrateur")
     path = Path(path)
+    import pymupdf
+    if path.stat().st_size > 25_000_000:
+        raise ValueError("PDF trop volumineux")
+    with pymupdf.open(path) as pdf:
+        if not pdf.is_pdf or pdf.needs_pass or not 1 <= pdf.page_count <= 250:
+            raise ValueError("PDF non lisible ou supérieur à 250 pages")
     settings.images_dir.mkdir(parents=True, exist_ok=True)
 
     progress("Analyse du PDF (LlamaIndex + PyMuPDF)...", 0.05)
@@ -63,16 +72,19 @@ def ingest_pdf(path: str | Path, progress: Progress | None = None) -> dict:
     )
 
     db.init_db()
-    with db.connect() as conn:
+    with db.connect() as conn, conn.transaction():
         db.replace_document(
-            conn, extracted.doc_id, extracted.filename, extracted.n_pages
+            conn, extracted.doc_id, extracted.filename, extracted.n_pages,
+            {"group": group, "version": version, "family": family}
         )
 
         # --- texte + tableaux -> BGE-M3 -> chunks
         rows = build_chunk_rows(extracted)
         progress("Embeddings texte/tableaux (BGE-M3)...", 0.3)
         done = 0
-        for batch in _batched(rows, 32):
+        for row in rows:
+            row["metadata"].update(version=version, family=family)
+        for batch in _batched(rows, 8):
             vecs = models.embed_texts([r["content"] for r in batch])
             for r, v in zip(batch, vecs):
                 r["embedding"] = v
@@ -104,6 +116,11 @@ def ingest_pdf(path: str | Path, progress: Progress | None = None) -> dict:
                     "embedding": desc_vec,
                 }])
 
+    import os
+    if os.getenv("QDRANT_URL"):
+        from .qindex import sync
+        with db.connect() as conn:
+            sync(conn, extracted.doc_id)
     progress("Indexation terminée.", 1.0)
     return {
         "doc_id": extracted.doc_id,

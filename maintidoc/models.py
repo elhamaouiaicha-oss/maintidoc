@@ -61,11 +61,21 @@ def clip_embed_images(paths: Sequence[str | Path]) -> list[list[float]]:
     return vecs.tolist()
 
 
+@lru_cache(maxsize=1)
+def _clip_text():
+    import os
+    name = os.getenv("CLIP_TEXT_MODEL")
+    if not name:
+        return _clip_model()
+    from sentence_transformers import SentenceTransformer
+    return SentenceTransformer(name)
+
+
 def clip_embed_texts(texts: Sequence[str]) -> list[list[float]]:
     """Encode des requêtes dans l'espace CLIP (le texte est tronqué à 77 tokens)."""
     if not texts:
         return []
-    vecs = _clip_model().encode(
+    vecs = _clip_text().encode(
         list(texts), normalize_embeddings=True, show_progress_bar=False
     )
     return vecs.tolist()
