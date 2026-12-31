@@ -96,6 +96,8 @@ def verify(state):
     citations = [Citation(reference=f"S{i}", document=h.metadata.get("filename", h.doc_id),
                           page=h.page, extrait=h.content[:450])
                  for i,h in enumerate(result.hits,1) if i in refs]
+    if any(h.metadata.get("synthetic") for i,h in enumerate(result.hits,1) if i in refs):
+        text = "Simulation pédagogique. Aucune consigne opérationnelle.\n\n" + text
     steps = getattr(result, "steps", [])
     drafts = list(dict.fromkeys(getattr(result, "brouillons", [])))
     mcp = any(s.startswith(("get_equipment_history(", "get_open_tickets(", "prepare_ticket(")) for s in steps)
@@ -108,6 +110,45 @@ def verify(state):
                              if state.get("photo") else [])}
 
 
+def photo_history(state):
+    """L'intention et l'identifiant viennent exclusivement du texte de l'utilisateur."""
+    from . import access, mcp_client
+    q = state["question"]
+    if not state.get("photo") or not re.search(r"historique|interventions?", q, re.I):
+        return {}
+    a = state["answer"].model_copy(deep=True)
+    ids = set(re.findall(r"\b[A-Z]+(?:-[A-Z]+)*-\d+\b", q.upper()))
+    if "atelier" not in access.roles():
+        a.incertitudes.append("Historique réservé à l’atelier.")
+    elif len(ids) != 1:
+        a.clarification = "Indiquez un identifiant unique, par exemple PANNEAU-CMD-03."
+        a.text += "\n\n" + a.clarification
+    else:
+        equipment = ids.pop()
+        try:
+            data = mcp_client.call("get_equipment_history", equipement=equipment)
+            a.etapes.append(f"get_equipment_history({equipment})")
+            entries = data["interventions"]
+            a.text += "\n\nHistorique de démonstration · " + equipment
+            if not entries:
+                a.text += "\n\nAucune intervention enregistrée."
+            for item in entries:
+                a.text += f"\n\n[{item['id']}] {item['date']} · {item['resume']}"
+            if a.citations and re.search(r"\bprépare(?:r|z)? (?:un |le )?ticket\b", q, re.I) and not re.search(r"\b(?:pas|sans|si|ne|aucun)\b", q, re.I):
+                draft = mcp_client.call("prepare_ticket", equipement=equipment,
+                    titre="Observation photographique à vérifier",
+                    description="Signalement utilisateur à confirmer par un technicien. " + q[:1400],
+                    sources=[i["id"] for i in entries]+[f"{c.document} p. {c.page}" for c in a.citations])
+                a.brouillons.append(draft["id"])
+                a.etapes.append(f"prepare_ticket({equipment})")
+                a.text += "\n\nBrouillon en attente de validation humaine."
+            elif "ticket" in q.lower():
+                a.text += "\n\nAucun brouillon automatique. Confirmez la nécessité du ticket après vérification."
+        except Exception:
+            a.incertitudes.append("Vérifiez la référence et le service MCP avant de réessayer.")
+    return {"answer": a}
+
+
 builder = StateGraph(State)
 builder.add_node("analyse_photo", observe)
 builder.add_node("recherche", search)
@@ -115,7 +156,9 @@ builder.add_node("verification", verify)
 builder.add_conditional_edges(START, lambda state: "analyse_photo" if state.get("photo") else "recherche")
 builder.add_edge("analyse_photo", "recherche")
 builder.add_edge("recherche", "verification")
-builder.add_edge("verification", END)
+builder.add_node("historique_photo", photo_history)
+builder.add_edge("verification", "historique_photo")
+builder.add_edge("historique_photo", END)
 graph = builder.compile()
 
 

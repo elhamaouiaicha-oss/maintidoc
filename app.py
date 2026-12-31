@@ -121,6 +121,7 @@ def main() -> None:
                     del st.session_state[field]
             st.session_state.account = user
         st.caption(f"Connecté · {user}")
+        st.warning("Démonstration · Fiches pédagogiques et historique fictifs. Aucune intervention réelle.")
         if st.button("Déconnexion", on_click=st.session_state.clear):
             st.stop()
 
@@ -252,6 +253,7 @@ def main() -> None:
                 hits = [h.to_dict() for h in getattr(result.get("result"), "hits", [])]
                 steps, brouillons = answer.etapes, answer.brouillons
             except Exception:
+                brouillons = []
                 text, hits, steps = "Analyse indisponible. Vérifiez la photo, Ollama et les services locaux.", [], []
         st.markdown(text)
         if steps:

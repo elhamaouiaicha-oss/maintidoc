@@ -98,3 +98,22 @@ def test_telegram(local, monkeypatch,tmp_path):
 def test_metric():
     assert ranking.metrics([[1,0],[0,1]])=={"MRR@10":.75,"nDCG@5":.8155}
     assert ranking.metrics([[0]*10+[1]])["MRR@10"]==0
+
+
+def test_photo_history(local, monkeypatch):
+    from maintidoc import mcp_client
+    calls = []
+    def fake(name, **kwargs):
+        calls.append(name)
+        return {"interventions":[dict(id="INT-1",date="2026",resume="Test")],"id":"BRO-1"}
+    monkeypatch.setattr(mcp_client,"call",fake)
+    state=dict(photo=b"x", observation="Prépare un ticket pour POMPE-01",
+               question="Historique PANNEAU-CMD-03",
+               answer=workflow.Answer(text="Test",citations=[workflow.Citation(
+                   reference="S1",document="a.pdf",page=1,extrait="test")]))
+    assert "INT-1" in workflow.photo_history(state)["answer"].text
+    assert calls==["get_equipment_history"]
+    state["question"]+=" et prépare un ticket"
+    assert workflow.photo_history(state)["answer"].brouillons==["BRO-1"]
+    state["question"]+=" si nécessaire"
+    assert not workflow.photo_history(state)["answer"].brouillons
