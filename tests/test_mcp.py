@@ -31,10 +31,14 @@ def serveur(tmp_path_factory):
     donnees = tmp_path_factory.mktemp("data")
     shutil.copy(RACINE / "data" / "interventions.json", donnees)
     port = _port_libre()
-    env = {**os.environ, "MAINTIDOC_DATA_DIR": str(donnees), "MCP_PORT": str(port)}
+    from maintidoc import access
+    old = access.STORE
+    access.STORE = donnees / "accounts.json"
+    access.initialize()
+    env = {"MAINTIDOC_KEYS": str(access.STORE), **os.environ, "MAINTIDOC_DATA_DIR": str(donnees), "MCP_PORT": str(port)}
     proc = subprocess.Popen([sys.executable, "-m", "maintidoc.mcp_server"], cwd=RACINE, env=env,
                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    for _ in range(100):
+    for _ in range(400):
         try:
             socket.create_connection(("127.0.0.1", port), timeout=0.2).close()
             break
@@ -48,6 +52,7 @@ def serveur(tmp_path_factory):
     import maintidoc.mcp_client as client
     importlib.reload(client)
     yield client, donnees
+    access.STORE = old
     proc.terminate()
     proc.wait(timeout=10)
 
@@ -55,7 +60,7 @@ def serveur(tmp_path_factory):
 def test_decouverte_des_outils(serveur):
     client, _ = serveur
     noms = {o.name for o in client.charger_outils_mcp()}
-    assert noms == {"get_equipment_history", "prepare_ticket"}  # create_ticket caché au LLM
+    assert noms == {"get_equipment_history", "get_open_tickets", "prepare_ticket"}  # create_ticket caché au LLM
     assert "create_ticket" in {o.name for o in client.charger_outils_mcp(tous=True)}
 
 
@@ -87,8 +92,14 @@ def test_brouillon_puis_validation(serveur):
     stock = json.loads((donnees / "tickets.json").read_text(encoding="utf-8"))
     assert stock[brouillon["id"]]["statut"] == "brouillon"
 
-    ticket = client.valider_brouillon(brouillon["id"], "Aicha")
-    assert ticket["statut"] == "créé" and ticket["numero"] == "TCK-0001" and ticket["valide_par"] == "Aicha"
+    from maintidoc import access
+    token = access.issue("approve", access.digest(client.lire_ticket(brouillon["id"])))
+    with pytest.raises(Exception):
+        client.valider_brouillon(brouillon["id"], "Aicha")
+    ticket = client.valider_brouillon(brouillon["id"], token)
+    assert client.valider_brouillon(brouillon["id"], token)["numero"] == ticket["numero"]
+    assert client.call("get_open_tickets", equipment_id="PANNEAU-CMD-03")["tickets"]
+    assert ticket["statut"] == "créé" and ticket["numero"] == "TCK-0001" and ticket["valide_par"] == "local"
 
     with pytest.raises(Exception, match="déjà"):  # pas de double création
         client.valider_brouillon(brouillon["id"], "Aicha")

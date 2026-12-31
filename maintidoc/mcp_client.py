@@ -11,6 +11,8 @@ après clic d'un humain.
 from __future__ import annotations
 
 import asyncio
+import contextvars
+from . import access
 import json
 import os
 from concurrent.futures import ThreadPoolExecutor
@@ -22,12 +24,12 @@ from langchain_mcp_adapters.client import MultiServerMCPClient
 MCP_URL = os.getenv("MCP_URL", "http://localhost:23000/mcp")
 
 # Outils visibles par le LLM. create_ticket en est exclu volontairement.
-OUTILS_AGENT = {"get_equipment_history", "prepare_ticket"}
+OUTILS_AGENT = {"get_equipment_history", "get_open_tickets", "prepare_ticket"}
 
 
 def _client() -> MultiServerMCPClient:
     return MultiServerMCPClient(
-        {"maintidoc": {"transport": "streamable_http", "url": MCP_URL}}
+        {"maintidoc": {"transport": "streamable_http", "url": MCP_URL, "headers": {"x-maintidoc": access.issue("mcp", "service")}}}
     )
 
 
@@ -38,7 +40,7 @@ def _executer(coroutine) -> Any:
     except RuntimeError:
         return asyncio.run(coroutine)
     with ThreadPoolExecutor(max_workers=1) as pool:  # une boucle tourne déjà
-        return pool.submit(asyncio.run, coroutine).result()
+        return pool.submit(contextvars.copy_context().run, asyncio.run, coroutine).result()
 
 
 def _explication_connexion(erreur: BaseException) -> RuntimeError:
@@ -102,12 +104,17 @@ def lire_ticket(ticket_id: str) -> dict:
     return _decoder(contenu)
 
 
-def valider_brouillon(draft_id: str, valide_par: str) -> dict:
-    """Création du ticket après validation humaine (bouton de l'interface)."""
-    outils = {o.name: o for o in _executer(_outils_async())}
-    # Appel direct : une erreur du serveur (brouillon inconnu, pas de validateur...) lève ToolException.
-    contenu, _ = _executer(outils["create_ticket"].coroutine(draft_id=draft_id, valide_par=valide_par))
-    return _decoder(contenu)
+def call(name, **kwargs):
+    tools = {o.name: o for o in _executer(_outils_async())}
+    content, _ = _executer(tools[name].coroutine(**kwargs))
+    return _decoder(content)
+
+
+def valider_brouillon(draft_id: str, approval_token: str, cancel=False) -> dict:
+    if not approval_token.strip():
+        raise ValueError("Une validation humaine est obligatoire")
+    return call("cancel_ticket" if cancel else "create_ticket",
+                draft_id=draft_id, approval_token=approval_token)
 
 
 def _en_texte(contenu: Any) -> str:
@@ -133,6 +140,7 @@ Outils de maintenance (serveur MCP) :
 - get_equipment_history : consulte l'historique des interventions d'un équipement. \
 Appelle-le quand la demande concerne une panne, un voyant ou une anomalie sur un \
 équipement identifié, pour vérifier si le problème est récurrent.
+- get_open_tickets : liste les tickets ouverts pour un équipement.
 - prepare_ticket : prépare un ticket en BROUILLON. Appelle-le seulement si la situation \
 le justifie (panne avérée ou récurrente) ou si l'utilisateur le demande. Le ticket n'est \
 JAMAIS créé par toi : dis qu'il est « en attente de validation » par un technicien, \

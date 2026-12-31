@@ -25,13 +25,16 @@ from pathlib import Path
 from typing import Literal
 
 from mcp.server.fastmcp import FastMCP
+from . import access
+from starlette.responses import PlainTextResponse
+import uvicorn
 
 DATA_DIR = Path(os.getenv("MAINTIDOC_DATA_DIR", Path(__file__).resolve().parent.parent / "data"))
 HOST = os.getenv("MCP_HOST", "127.0.0.1")  # local uniquement ; "0.0.0.0" expose le serveur au réseau
 PORT = int(os.getenv("MCP_PORT", "23000"))
 
 _verrou = threading.Lock()
-mcp = FastMCP(name="maintidoc-mcp", host=HOST, port=PORT)
+mcp = FastMCP(name="maintidoc-mcp", host=HOST, port=PORT, stateless_http=True)
 
 
 # ------------------------------------------------------------------ stockage
@@ -46,14 +49,41 @@ def _tickets() -> dict:
 
 def _ecrire_tickets(tickets: dict) -> None:
     DATA_DIR.mkdir(parents=True, exist_ok=True)
-    (DATA_DIR / "tickets.json").write_text(
+    temp = DATA_DIR / "tickets.tmp"
+    temp.write_text(
         json.dumps(tickets, ensure_ascii=False, indent=2), encoding="utf-8"
     )
+
+
+    temp.replace(DATA_DIR / "tickets.json")
+
+
+def _can_read(ticket):
+    return ticket.get("owner", "local") == access.actor.get() or "admin" in access.roles()
+
+
+def _require_technician():
+    if "atelier" not in access.roles():
+        raise PermissionError("Habilitation atelier requise")
+
+
+@mcp.tool()
+def get_open_tickets(equipment_id: str) -> dict:
+    """Liste les tickets déjà créés et encore ouverts pour cet équipement."""
+    _require_technician()
+    key = _resoudre_equipement(equipment_id)
+    if not key:
+        raise ValueError("Équipement inconnu")
+    rows = [t for t in _tickets().values() if _can_read(t) and
+            t["equipement"] == key and t["statut"] == "créé"]
+    return {"equipement": key, "tickets": rows}
 
 
 def _resoudre_equipement(texte: str) -> str | None:
     """Retrouve l'identifiant d'un équipement à partir de son id ou de son nom."""
     cle = texte.strip().lower()
+    if not cle:
+        return None
     for identifiant, nom in _lire("interventions.json", {}).get("equipements", {}).items():
         if cle == identifiant.lower() or cle in nom.lower():
             return identifiant
@@ -70,6 +100,7 @@ def get_equipment_history(equipement: str, limite: int = 5) -> dict:
     les plus récentes d'abord). Utile pour repérer une panne récurrente avant
     de préparer un ticket.
     """
+    _require_technician()
     identifiant = _resoudre_equipement(equipement)
     if identifiant is None:
         connus = list(_lire("interventions.json", {}).get("equipements", {}))
@@ -103,6 +134,7 @@ def prepare_ticket(
     attente de validation ». `sources` : références utilisées (ex. "manuel.pdf,
     p. 12", "INT-0117").
     """
+    _require_technician()
     identifiant = _resoudre_equipement(equipement)
     if identifiant is None:
         raise ValueError(f"Équipement inconnu : {equipement!r}")
@@ -112,6 +144,7 @@ def prepare_ticket(
     brouillon = {
         "id": f"BRO-{uuid.uuid4().hex[:8].upper()}",
         "statut": "brouillon",
+        "owner": access.actor.get(),
         "equipement": identifiant,
         "titre": titre.strip(),
         "description": description.strip(),
@@ -132,37 +165,71 @@ def get_ticket(ticket_id: str) -> dict:
 
     Sert à l'interface pour montrer au technicien ce qu'il s'apprête à valider.
     """
+    _require_technician()
     ticket = _tickets().get(ticket_id)
-    if ticket is None:
+    if ticket is None or not _can_read(ticket):
         raise ValueError(f"Ticket introuvable : {ticket_id}")
     return ticket
 
 
-@mcp.tool()
-def create_ticket(draft_id: str, valide_par: str) -> dict:
-    """Crée réellement le ticket à partir d'un brouillon, après validation humaine.
 
-    RÉSERVÉ à l'interface de validation : ne pas exposer au LLM.
-    `valide_par` : nom du technicien qui a relu et validé le brouillon.
-    """
-    if not valide_par.strip():
-        raise ValueError("Une validation humaine (valide_par) est obligatoire.")
+@mcp.tool()
+def create_ticket(draft_id: str, approval_token: str) -> dict:
+    """Applique uniquement une décision signée concernant ce brouillon précis."""
+    return _decide(draft_id, approval_token, "approve")
+
+
+@mcp.tool()
+def cancel_ticket(draft_id: str, approval_token: str) -> dict:
+    """Annule un brouillon sur décision explicite."""
+    return _decide(draft_id, approval_token, "cancel")
+
+
+def _decide(draft_id, token, action):
+    _require_technician()
     with _verrou:
         tickets = _tickets()
         ticket = tickets.get(draft_id)
-        if ticket is None:
-            raise ValueError(f"Brouillon introuvable : {draft_id}")
+        if not ticket or not _can_read(ticket):
+            raise ValueError("Brouillon introuvable")
+        fingerprint = access.digest(token)
         if ticket["statut"] != "brouillon":
-            raise ValueError(f"{draft_id} est déjà au statut « {ticket['statut']} ».")
-        ticket.update(
-            statut="créé",
-            numero=f"TCK-{len([t for t in tickets.values() if t['statut'] == 'créé']) + 1:04d}",
-            valide_par=valide_par.strip(),
-            cree_le=datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        )
+            if ticket.get("decision") == [action, access.actor.get(), fingerprint]:
+                return ticket
+            raise ValueError("Brouillon déjà traité")
+        user = access.check(token, action, access.digest(ticket))
+        if user != access.actor.get():
+            raise PermissionError("Identité différente")
+        ticket.update(decision=[action, user, fingerprint], valide_par=user,
+                      statut="créé" if action == "approve" else "annulé",
+                      decide_le=datetime.now(timezone.utc).isoformat())
+        if action == "approve":
+            number = max((int(t["numero"].split("-")[-1]) for t in tickets.values()
+                          if t.get("numero")), default=0) + 1
+            ticket.update(numero=f"TCK-{number:04d}", cree_le=ticket["decide_le"])
         _ecrire_tickets(tickets)
-    return ticket
+        return ticket
+
+
+class Guard:
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            return await self.app(scope, receive, send)
+        try:
+            auth = dict(scope["headers"]).get(b"x-maintidoc", b"").decode("ascii")
+            user = access.check(auth, "mcp", "service")
+        except (PermissionError, UnicodeError):
+            return await PlainTextResponse("Accès refusé", 403)(scope, receive, send)
+        marker = access.actor.set(user)
+        try:
+            await self.app(scope, receive, send)
+        finally:
+            access.actor.reset(marker)
 
 
 if __name__ == "__main__":
-    mcp.run(transport="streamable-http")
+    access.config()
+    uvicorn.run(Guard(mcp.streamable_http_app()), host=HOST, port=PORT, access_log=False)
