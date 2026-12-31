@@ -17,6 +17,7 @@ Transport :  streamable-http, http://localhost:23000/mcp (comme dans le cours)
 from __future__ import annotations
 
 import json
+import re
 import os
 import threading
 import uuid
@@ -119,6 +120,21 @@ def get_equipment_history(equipement: str, limite: int = 5) -> dict:
     }
 
 
+def invalid_references(equipment, sources):
+    """Contrôle les identifiants d'intervention, y compris dans une citation composée."""
+    known = {i["id"] for i in _lire("interventions.json", {}).get("interventions", [])
+             if i["equipement"] == equipment}
+    cited = {ref.upper() for source in sources
+             for ref in re.findall(r"(?<!\w)INT-[\w-]+", source, re.I)}
+    return sorted(cited - known)
+
+
+def check_sources(equipment, sources):
+    if invalid_references(equipment, sources):
+        raise ValueError("Référence inconnue ou liée à un autre équipement. "
+                         "Consultez get_equipment_history pour cet équipement.")
+
+
 @mcp.tool()
 def prepare_ticket(
     equipement: str,
@@ -141,6 +157,7 @@ def prepare_ticket(
     if not titre.strip() or not description.strip():
         raise ValueError("Le titre et la description sont obligatoires.")
 
+    check_sources(identifiant, sources or [])
     brouillon = {
         "id": f"BRO-{uuid.uuid4().hex[:8].upper()}",
         "statut": "brouillon",
@@ -169,8 +186,11 @@ def get_ticket(ticket_id: str) -> dict:
     ticket = _tickets().get(ticket_id)
     if ticket is None or not _can_read(ticket):
         raise ValueError(f"Ticket introuvable : {ticket_id}")
+    if ticket["statut"] != "brouillon":
+        invalid = invalid_references(ticket["equipement"], ticket.get("sources") or [])
+        if invalid:
+            return {**ticket, "sources_invalides": invalid}
     return ticket
-
 
 
 @mcp.tool()
@@ -200,6 +220,8 @@ def _decide(draft_id, token, action):
         user = access.check(token, action, access.digest(ticket))
         if user != access.actor.get():
             raise PermissionError("Identité différente")
+        if action == "approve":
+            check_sources(ticket["equipement"], ticket.get("sources") or [])
         ticket.update(decision=[action, user, fingerprint], valide_par=user,
                       statut="créé" if action == "approve" else "annulé",
                       decide_le=datetime.now(timezone.utc).isoformat())

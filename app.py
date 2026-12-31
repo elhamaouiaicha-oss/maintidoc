@@ -57,6 +57,9 @@ def render_brouillons(ids: list[str]) -> None:
             st.caption(b["description"])
             if b.get("sources"):
                 st.caption("Sources : " + ", ".join(b["sources"]))
+            if b.get("sources_invalides"):
+                st.warning("Références historiques non vérifiées pour cet équipement · "
+                           + ", ".join(b["sources_invalides"]))
             if b["statut"] == "annulé":
                 st.warning("Brouillon annulé.")
                 continue
