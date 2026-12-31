@@ -1,20 +1,40 @@
 """Miroir des passages PGVector. Les autorisations sont relues dans PostgreSQL."""
 import os
-from functools import lru_cache
+from contextlib import contextmanager
 
-from . import db
+from . import db, access
 from .config import settings
 
 
-@lru_cache(maxsize=1)
+@contextmanager
 def client():
     from qdrant_client import QdrantClient
-    return QdrantClient(url=os.environ["QDRANT_URL"], timeout=10, check_compatibility=False)
+    import portalocker
+    url = os.getenv("QDRANT_URL", "local")
+    if url == "local":
+        store = settings.data_dir / "qdrant"
+        store.parent.mkdir(exist_ok=True, parents=True)
+        with portalocker.Lock(str(store)+".lock", timeout=20):
+            c = QdrantClient(path=str(store))
+            try:
+                yield c
+            finally:
+                c.close()
+    else:
+        c = QdrantClient(url=url, timeout=10, check_compatibility=False)
+        try:
+            yield c
+        finally:
+            c.close()
 
 
 def sync(conn, doc_id=None):
     from qdrant_client import models as q
-    c = client()
+    with client() as c:
+        return _sync(conn, doc_id, c, q)
+
+
+def _sync(conn, doc_id, c, q):
     if not c.collection_exists("passages"):
         c.create_collection("passages", vectors_config=q.VectorParams(
             size=settings.text_embed_dim, distance=q.Distance.COSINE))
@@ -23,7 +43,7 @@ def sync(conn, doc_id=None):
         FROM chunks c JOIN documents d USING(doc_id)
         WHERE (%s::text IS NULL OR c.doc_id = %s)""", (doc_id, doc_id)).fetchall()
     for start in range(0, len(rows), 64):
-        points = [q.PointStruct(id=r["id"], vector=r["embedding"].tolist(),
+        points = [q.PointStruct(id=r["id"], vector=r["embedding"].to_list(),
                   payload={k: v for k, v in r.items() if k != "embedding"})
                   for r in rows[start:start + 64]]
         c.upsert("passages", points=points, wait=True)
@@ -37,12 +57,17 @@ def search(conn, vector, k, doc_id, kinds):
         return []
     filters = [q.FieldCondition(key=key, match=q.MatchAny(any=values))
                for key, values in [("doc_id", docs), ("kind", list(kinds))]]
-    hits = client().query_points("passages", query=vector, query_filter=q.Filter(must=filters),
+    with client() as c:
+        hits = c.query_points("passages", query=vector, query_filter=q.Filter(must=filters),
                                  limit=k, with_payload=False).points
     scores = {int(h.id): h.score for h in hits}
+    if not scores:
+        return []
     rows = conn.execute("SELECT id,doc_id,kind,page,content,metadata FROM chunks "
-                        "WHERE id=ANY(%s) AND doc_id=ANY(%s) AND kind=ANY(%s)",
-                        (list(scores), docs, list(kinds))).fetchall()
+                        "WHERE id=ANY(%s) AND doc_id=ANY(%s) AND kind=ANY(%s) "
+                        "AND doc_id IN (SELECT doc_id FROM documents WHERE "
+                        "coalesce(metadata->>'group','public') = ANY(%s))",
+                        (list(scores), docs, list(kinds), access.roles())).fetchall()
     return sorted([dict(r, score=scores[r["id"]]) for r in rows], key=lambda r: -r["score"])
 
 

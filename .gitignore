@@ -13,3 +13,6 @@ data/*.tmp
 *.avant_mcp*
 .env.*
 !.env.example
+
+data/qdrant.lock
+data/secure/
