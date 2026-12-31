@@ -1,0 +1,68 @@
+# MaintiDoc en démonstration
+
+Le technicien consulte les documents de son groupe et l’historique fictif. Il contrôle les extraits et décide si un ticket doit être créé. L’assistant ne commande aucun appareil. Les fiches pédagogiques ne doivent servir à aucune décision de maintenance réelle.
+
+## Démarrer sur le poste Windows déjà configuré
+
+Dans le terminal PowerShell du dossier contenant app.py, ouvrir Docker Desktop et Ollama, puis exécuter ces commandes après un redémarrage.
+
+~~~powershell
+docker compose up -d
+.\start-local.ps1
+.\copy-key.ps1
+~~~
+
+Ouvrir http://127.0.0.1:8501 et coller la clé personnelle dans la barre latérale. Vider ensuite le presse-papiers avec Set-Clipboard -Value ' '. Par défaut, la clé est celle de technicien. Pour ajouter un PDF autorisé, utiliser .\copy-key.ps1 local et se reconnecter. Le profil lecteur ne voit que les documents publics. Ne jamais envoyer les clés, les journaux ou .local sur GitHub. Toute personne ayant accès au fichier accounts.json peut utiliser tous les rôles. Réserver ce poste à un administrateur.
+
+Le lanceur ignore les ports occupés. Consulter .local/*.err.log en cas de panne. PostgreSQL doit correspondre au PG_DSN de .env, ici sur le port 5434. Ollama doit proposer qwen2.5:7b et qwen2.5vl:7b. Prévoir des délais sur CPU. Après modification du corpus, si une synchronisation échoue, lancer .\.venv\Scripts\python -m maintidoc.qindex.
+
+## Démonstration
+
+1. Choisir un PDF et demander « Quel est le sujet de cette page ? Cite la source. » Comparer le passage à l’original.
+2. Retirer le filtre documentaire. Dans le panneau d’historique, rechercher CONVOYEUR-02.
+3. Avec une photo autorisée, demander « Que voit-on sur PANNEAU-CMD-03 ? Consulte les dernières interventions. » Une vue ambiguë doit amener à demander des précisions. L’historique est distinct du constat visuel.
+4. Retirer la photo. En mode agent, écrire « Consulte l’historique de CONVOYEUR-02 et prépare un ticket pour la courroie détendue. » Relire le brouillon. Tester le classement LoRA. Cette suggestion expérimentale ne modifie pas la priorité. Annuler pour éviter toute création.
+5. Se déconnecter et utiliser .\copy-key.ps1 lecteur pour contrôler les restrictions.
+
+## Telegram privé
+
+Créer un bot avec BotFather et obtenir son identifiant utilisateur numérique personnel Telegram. Copier docs/telegram.example.json vers .local/telegram.json et remplacer les deux valeurs fictives uniquement dans la copie locale. La clé du bot et la clé MaintiDoc sont distinctes. Ne jamais partager le jeton. Réserver le compte technicien à une seule personne et utiliser un compte distinct pour chaque autre utilisateur. Telegram transmet les messages et photos à un service externe. Utiliser uniquement des données de démonstration autorisées.
+
+Avec les services déjà actifs, lancer .\.venv\Scripts\python -m maintidoc.bot dans un terminal dédié. Arrêter avec Ctrl+C. Pour un démarrage groupé, utiliser .\start-local.ps1 -Telegram une seule fois.
+
+~~~text
+/start
+/ask Quel document décrit le convoyeur ?
+/history CONVOYEUR-02
+/tickets CONVOYEUR-02
+/create_ticket CONVOYEUR-02 | Courroie | Signalement fictif
+/review BRO-XXXXXXXX
+/cancel BRO-XXXXXXXX
+~~~
+
+Envoyer une photo avec /analyze et la question en légende. Remplacer BRO-XXXXXXXX par la référence reçue. /approve crée effectivement le ticket après relecture. Ne pas utiliser cette commande durant un simple test de consultation.
+
+## Architecture et limites
+
+PyMuPDF et LlamaIndex alimentent PostgreSQL avec pgvector. Tesseract est utilisé pour l’OCR. BGE-M3 encode le texte. CLIP représente les images. CLIP_TEXT_MODEL permet de sélectionner sentence-transformers/clip-ViT-B-32-multilingual-v1 après téléchargement. Qdrant embarqué réplique les passages. PostgreSQL filtre les droits. LangGraph orchestre observation, recherche, vérification des références et historique photo. Une référence existante ne garantit pas que le passage justifie chaque phrase. La validation humaine est une étape séparée du graphe. Le serveur MCP conserve les brouillons sur disque, vérifie les droits et la preuve signée avant décision. Utiliser une seule instance MCP par stockage. Streamlit appelle les modules locaux. Telegram utilise FastAPI sur 8011 avec authentification Bearer et quota.
+
+Les 30 fiches de ranking/demo couvrent panneaux et convoyeurs. Elles sont fictives. Avant tout usage métier, obtenir les droits et versions des manuels, vérifier les groupes, faire annoter les questions et les passages par des techniciens et réserver des documents distincts pour le test.
+
+Le reclassement bilingue léger utilise 960 paires synthétiques. Sur 24 questions réservées, sans reclassement et avec le modèle initial, nDCG@5 et MRR@10 valent 0,9583. Après adaptation, ils atteignent respectivement 0,9328 et 0,9250. RERANK_MODE reste donc à off. Les valeurs initial et adapted permettent de reproduire la comparaison. Ce test diffère de la classification LoRA des tickets.
+
+ranking/benchmark.json mesure 115 succès dans les cinq premiers sur 120 recherches et 30 refus attendus. La médiane de requête de 23,65 ms exclut l’encodage et la génération. Ces 150 cas ne mesurent ni la qualité des diagnostics ni celle des citations de bout en bout. Compléter avec des photos réelles autorisées, des injections, des mesures mémoire, des temps de réponse complets et une revue humaine.
+
+~~~powershell
+.\.venv\Scripts\python -m pytest -q
+.\.venv\Scripts\python -m ranking.benchmark
+~~~
+
+## Déploiement Docker distinct
+
+Créer les comptes avec python -m maintidoc.access depuis l’environnement installé. Définir MD_PASSWORD avec un secret aléatoire alphanumérique durable dans .local/compose.env. Garder la même valeur pour le volume PostgreSQL. Ollama doit être accessible depuis Docker Desktop via host.docker.internal. Prévoir de l’espace pour PyTorch et les modèles.
+
+~~~powershell
+docker compose --env-file .local/compose.env -f compose.stack.yml up --build -d
+~~~
+
+Ajouter --profile telegram avant up uniquement après configuration, sans autre bot actif. Web sur 8502 et API sur 8012. Volumes distincts de la base locale, réimporter les PDF. Les poids LoRA locaux ne sont pas inclus dans l’image. La configuration Compose a été vérifiée, la construction et le démarrage complet restent à valider avec accès aux registres.

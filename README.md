@@ -1,5 +1,9 @@
 # MaintiDoc — RAG multimodal, fine-tuning et MCP
 
+**[Démarrage actuel, clés, démonstration, Telegram et mesures](docs/guide.md)**
+
+Les instructions de démarrage ci-dessous décrivent également les premières étapes du projet. Utiliser le guide pour la version authentifiée.
+
 [Étape 2 — Entraîner Qwen et tester le classement des brouillons](finetuning/README.md)
 
 Application de question-réponse sur des PDF contenant du **texte, des tableaux et des
