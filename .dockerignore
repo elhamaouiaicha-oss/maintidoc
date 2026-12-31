@@ -1,0 +1,12 @@
+**
+!Dockerfile
+!app.py
+!pyproject.toml
+!uv.lock
+!README.md
+!maintidoc/
+!maintidoc/*.py
+!ranking/
+!ranking/model.json
+!data/
+!data/interventions.json

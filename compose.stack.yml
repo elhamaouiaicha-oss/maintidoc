@@ -1,0 +1,53 @@
+name: maintidoc-stack
+x-service: &service
+  build: .
+  image: maintidoc:local
+  environment:
+    PG_DSN: postgresql://maintidoc:${MD_PASSWORD:?MD_PASSWORD requis}@db:5432/maintidoc
+    QDRANT_URL: http://qdrant:6333
+    OLLAMA_HOST: http://host.docker.internal:11434
+    MCP_URL: http://127.0.0.1:23000/mcp
+  volumes:
+    - ./.local:/app/.local:ro
+    - records:/app/data
+    - models:/root/.cache/huggingface
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: maintidoc
+      POSTGRES_PASSWORD: ${MD_PASSWORD:?MD_PASSWORD requis}
+    volumes: [postgres:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "maintidoc"]
+      interval: 5s
+      retries: 15
+  qdrant:
+    image: qdrant/qdrant:v1.15.4
+    volumes: [vectors:/qdrant/storage]
+  mcp:
+    <<: *service
+    ports: ["127.0.0.1:8502:8501", "127.0.0.1:8012:8011"]
+    depends_on:
+      db: {condition: service_healthy}
+      qdrant: {condition: service_started}
+    command: ["sh","-ec","python -c 'from maintidoc.db import init_db; init_db()' && exec python -m maintidoc.mcp_server"]
+  api:
+    <<: *service
+    network_mode: service:mcp
+    command: ["uvicorn","maintidoc.api:app","--host","0.0.0.0","--port","8011","--no-access-log"]
+  web:
+    <<: *service
+    network_mode: service:mcp
+    command: ["streamlit","run","app.py","--server.address=0.0.0.0","--server.headless=true"]
+  telegram:
+    <<: *service
+    profiles: ["telegram"]
+    network_mode: service:mcp
+    depends_on: [api]
+    command: ["python","-m","maintidoc.bot"]
+volumes:
+  postgres:
+  vectors:
+  records:
+  models:
