@@ -1,117 +1,81 @@
-# MaintiDoc — RAG multimodal, fine-tuning et MCP
+# MaintiDoc
 
-**[Démarrage actuel, clés, démonstration, Telegram et mesures](docs/guide.md)**
+Assistant de démonstration pour les techniciens de maintenance. Une question ou une photo peut être rapprochée de passages d’un PDF et de l’historique des interventions. Le technicien relit le brouillon et décide de créer ou d’annuler le ticket. L’application ne commande aucun équipement.
 
-Les instructions de démarrage ci-dessous décrivent également les premières étapes du projet. Utiliser le guide pour la version authentifiée.
+[Guide utilisateur](docs/guide.md) · [Architecture et limites](NOTE_TECHNIQUE.md) · [Expérience LoRA](finetuning/README.md)
 
-[Étape 2 — Entraîner Qwen et tester le classement des brouillons](finetuning/README.md)
+## Exemple de parcours
 
-Application de question-réponse sur des PDF contenant du **texte, des tableaux et des
-figures**. Indexation multimodale dans **PostgreSQL + pgvector**, génération par un
-**LLM open source local (Qwen via Ollama)**, orchestration **agentique LangChain**,
-interface **Streamlit**.
+> Sur PANNEAU-CMD-03, quel voyant est allumé ? Consulte les dernières interventions.
 
-```
-PDF ──LlamaIndex──► passages ─────────┐
-    ──PyMuPDF────► tableaux (MD) ─────┼─► BGE-M3 ──► chunks ─┐
-    ──PyMuPDF────► images ─► VLM (description) ─► BGE-M3 ────┤  PGVector
-                         └─► CLIP ───────────────► images ───┘
-Streamlit ─► agent LangChain ─► outils de recherche ─► Qwen/Ollama ─► réponse + sources
-```
+Sur l’image de démonstration, Qwen-VL a reconnu le voyant orange H2. MCP a renvoyé les interventions INT-0122, INT-0117 et INT-0101. L’historique ne permet pas de déduire la signification du voyant sans sa légende technique.
 
-## Correspondance avec le cahier des charges
+~~~mermaid
+flowchart TD
+  W[Streamlit] --> G[LangGraph]
+  T[Telegram] --> A[FastAPI]
+  A --> G
+  G --> V[Qwen-VL via Ollama]
+  G --> R[LangChain et recherche documentaire]
+  R --> D[PostgreSQL et Qdrant]
+  G --> M[MCP et historique]
+  M --> B[Brouillon]
+  B --> L[Avis LoRA facultatif]
+  B --> H{Décision humaine}
+  H -->|Validation| C[Ticket créé]
+  H -->|Annulation| X[Annulé]
+~~~
 
-| Exigence | Réalisation | Fichier |
-|---|---|---|
-| Parser le PDF avec LlamaIndex (texte, images, tableaux) | LlamaIndex (`PyMuPDFReader` + `SentenceSplitter`) pour le texte ; PyMuPDF pour tableaux et figures | `maintidoc/extraction.py` |
-| Embeddings open source → PGVector | BGE-M3 (1024 d), tables `documents`, `chunks`, `images`, index HNSW | `models.py`, `db.py`, `ingestion.py` |
-| CLIP + descriptions d'images indexées | CLIP `clip-ViT-B-32` ; description par VLM Qwen2.5-VL, indexée comme passage | `models.py`, `vision.py` |
-| RAG avec LLM open source (Qwen/Ollama) | Récupération multimodale + fusion RRF, génération avec citations `[S#]` | `retrieval.py`, `rag_pipeline.py` |
-| Interface Streamlit | Chargement, indexation, chat, sources avec images | `app.py` |
-| RAG agentique LangChain | Agent à 4 outils (texte, tableaux, images, page), historique borné | `agent.py` |
+## Installer sur Windows
 
-## Installation
+Prévoir Python 3.11, Docker Desktop, Ollama et, pour les scans, Tesseract avec les langues française et anglaise. Les téléchargements de modèles nécessitent de l’espace disque. Depuis la racine du dépôt, dans PowerShell, exécuter les commandes suivantes.
 
-Prérequis : Python 3.11+, Docker, [Ollama](https://ollama.com).
+~~~powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\python -m pip install -r requirements.txt
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
+docker compose up -d
+ollama pull qwen2.5:7b
+ollama pull qwen2.5vl:7b
+.\start-local.ps1
+.\copy-key.ps1 local
+~~~
 
-Le projet est géré avec **uv** (`pyproject.toml`). Un script fait tout d'un coup :
-`uv sync` (crée `.venv` et installe les dépendances), copie `.env`, démarre
-PostgreSQL et lance `init-db`.
+Le port PostgreSQL du dépôt est 5433. Sur le poste de démonstration il est déjà configuré sur 5434. Conserver le fichier .env existant et vérifier sa correspondance avec docker-compose.yml. Réserver la configuration de développement à une machine de confiance.
 
-```bash
-./init.sh            # Linux / macOS  (chmod +x init.sh si besoin)
-.\init.ps1           # Windows PowerShell
-```
+Ouvrir [Streamlit](http://127.0.0.1:8501), coller la clé administrateur dans la barre latérale et indexer un PDF autorisé. Le [PDF d’essai](data/samples/attention_is_all_you_need.pdf) permet de tester les tableaux et figures. Pour charger les fiches fictives sans écraser de documents métier, utiliser une base de démonstration et exécuter les deux premières commandes ci-dessous. Se reconnecter comme technicien avec la troisième.
 
-Ou à la main :
+~~~powershell
+.\.venv\Scripts\python -m ranking.index_demo
+.\.venv\Scripts\python -m maintidoc.qindex
+.\copy-key.ps1 technicien
+~~~
 
-```bash
-uv sync                                   # .venv + dépendances
-docker compose up -d                      # PostgreSQL + pgvector
-ollama pull qwen2.5:7b                    # génération + appel d'outils
-ollama pull qwen2.5vl:7b                  # description des images
-cp .env.example .env                      # optionnel : modèles / DSN
+Les poids LoRA, les jetons et les bases locales restent hors Git. Suivre le [guide LoRA](finetuning/README.md) pour installer l’adaptateur et le [guide de déploiement](docs/guide.md) pour Telegram et Docker. Une installation sans adaptateur ne permet pas de classer les brouillons.
 
-uv run python cli.py init-db
-uv run python cli.py ingest data/samples/attention_is_all_you_need.pdf
-uv run python cli.py ask "Combien de têtes d'attention utilise le Transformer ?"
-uv run streamlit run app.py
-```
+## Résultats reproductibles
 
-Dans un projet `uv init` existant, copiez simplement le dossier `maintidoc/`, `app.py`,
-`cli.py` et ce `pyproject.toml` (ou `uv add` les dépendances listées dedans).
+Sur huit cas de validation synthétiques, les trois champs doivent être simultanément corrects pour compter une réponse exacte. Le score nul du modèle de base reflète le contrôle strict du JSON.
 
-Au premier lancement, `sentence-transformers` télécharge BGE-M3 (~2,3 Go) et CLIP.
-Sans VLM, l'indexation continue : les images restent cherchables par CLIP et par leur
-légende (« Figure N ») détectée dans le PDF.
+| Version | JSON valide | Catégorie | Priorité | Bloquant | Exact |
+|---|---:|---:|---:|---:|---:|
+| [Base](finetuning/resultats/base.json) | 0/8 | 0/8 | 0/8 | 0/8 | 0/8 |
+| [Adaptateur LoRA](finetuning/resultats/lora.json) | 8/8 | 7/8 | 6/8 | 8/8 | 5/8 |
+| [Modèle fusionné](finetuning/resultats/fusionne.json) | 8/8 | 7/8 | 5/8 | 8/8 | 5/8 |
 
-## Tests
+Le [banc d’essai documentaire](ranking/benchmark.json) retrouve la fiche attendue dans les cinq premiers résultats pour 115 questions sur 120. Les 30 contrôles d’accès réussissent. Ces chiffres mesurent la recherche et les permissions. Ils ne mesurent pas la qualité industrielle d’un diagnostic.
 
-```bash
-uv run pytest -q    # extraction du PDF d'exemple, conversion de tableaux, fusion RRF
-```
+Le [reclassement expérimental](ranking/model.json) reste désactivé. Sur 24 questions, le nDCG@5 passe de 0,9583 à 0,9328 après adaptation. La relecture humaine des exemples est en cours.
 
-Les tests ne nécessitent ni PostgreSQL, ni Ollama, ni GPU.
+## Vérifier le poste
 
-## Organisation
+~~~powershell
+.\.venv\Scripts\python -m maintidoc.check
+.\.venv\Scripts\python -m pytest -q
+~~~
 
-```
-maintidoc/
-  config.py      paramètres (.env)
-  extraction.py  PDF -> texte, tableaux, images (sans dépendance modèle/DB)
-  vision.py      description d'image par VLM (Ollama)
-  models.py      BGE-M3 et CLIP
-  db.py          schéma PGVector, insertions, recherches
-  ingestion.py   pipeline d'indexation
-  retrieval.py   recherche texte/tableaux/images + fusion RRF
-  rag_pipeline.py  RAG simple
-  agent.py       RAG agentique LangChain
-app.py           interface Streamlit
-cli.py           init-db / ingest / ask / docs
-NOTE_TECHNIQUE.md
-```
+Le contrôle interroge les services actifs en lecture seule. Les tests automatisés utilisent notamment un serveur MCP temporaire et des doubles de modèles. La démonstration utilise 30 fiches fictives, deux familles et un historique simulé. La validation sur des manuels industriels autorisés et des photos de terrain reste à faire.
 
-## Préparer les étapes suivantes
+## Aperçu de la recherche documentaire
 
-- `metadata JSONB` sur `documents` et `chunks` : prêt pour versions et droits d'accès
-  (Étape 1 de la feuille de route).
-- `db.py` concentre tout l'accès à la base : migrer vers Qdrant se limite à ce module.
-- `agent.py` : les outils sont des fonctions isolées ; l'Étape 3 (LangGraph, MCP)
-  ajoutera `get_equipment_history` / `create_ticket` au même titre.
-
-## Démonstration
-
-Interface Streamlit de MaintiDoc : l'utilisateur pose une question sur le PDF
-« Attention Is All You Need », l'agent interroge l'index PGVector et répond
-à partir des passages retrouvés (LLM local `qwen2.5:7b` via Ollama).
-
-![Démonstration de MaintiDoc](docs/demo_streamlit.png)
-
-**Exemples de questions testées**
-
-| Question | Outil utilisé |
-|---|---|
-| Combien de têtes d'attention utilise le Transformer de base ? | recherche texte |
-| Quels sont les scores BLEU du Transformer ? | recherche texte (tableau) |
-| Que montre la Figure 2 ? | recherche image |
-| Quel est le prix d'un GPU P100 ? | aucune source : l'agent le dit |
+![Question sur l’article de démonstration dans Streamlit](docs/demo_streamlit.png)

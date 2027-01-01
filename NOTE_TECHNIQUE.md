@@ -1,4 +1,30 @@
-# Note technique — MaintiDoc, Étape 1 : RAG multimodal agentique
+# MaintiDoc · architecture et conformité
+
+## Correspondance avec la feuille de route
+
+| Lot | Réalisation et preuve | Limite à signaler |
+|---|---|---|
+| Recherche multimodale | PyMuPDF, LlamaIndex, OCR, BGE-M3, CLIP, pgvector, miroir Qdrant et filtrage par groupe. Voir [extraction](maintidoc/extraction.py) et [recherche](maintidoc/retrieval.py). | 30 fiches de simulation sur panneaux et convoyeurs. Le PDF académique couvre figures et tableaux. Les manuels métier autorisés restent à réunir. |
+| Adaptation | [Notebook Qwen2.5](finetuning/maintidoc.ipynb), SFT LoRA, rechargement et fusion. [Reclasseur](ranking/train.py) linéaire bilingue évalué séparément. | 24 exemples de tickets et 8 de validation. Les 960 paires d’apprentissage documentaire et les 240 paires de validation sont synthétiques. Relecture incomplète. CLIP multilingue optionnel non confirmé sur le poste. |
+| Orchestration | [LangGraph](maintidoc/workflow.py), LangChain et [serveur MCP](maintidoc/mcp_server.py). La validation se déroule dans les interfaces après stockage du brouillon. | La reprise repose sur le brouillon persistant et la preuve signée. Pas de reprise native LangGraph par checkpoint. |
+| Clients et déploiement | Streamlit, FastAPI, Telegram privé, Docker Compose, tests de permissions et d’approbation. | Les 150 cas couvrent recherche et filtrage. Une évaluation complète de la fidélité des citations, de la latence et des ressources sur des cas réels reste nécessaire. |
+
+## Circulation des données
+
+Une photo est redimensionnée avant l’envoi au modèle local. Une image uniforme déclenche une demande de clarification. Une demande explicite d’historique avec photo et sans demande documentaire peut éviter le second modèle. L’observation et les interventions sont alors présentées séparément. Ce parcours ne fournit pas de diagnostic documentaire. Les références de l’historique sont recopiées depuis MCP. Pour les réponses documentaires, le contrôle des numéros de passage ne garantit pas que chaque affirmation est justifiée par le texte.
+
+L’accès API s’effectue avec une clé personnelle. Le groupe atelier peut lire l’historique. Le serveur vérifie l’accès au brouillon et l’association entre machine et identifiants d’intervention. La décision signée lie le contenu, le compte, l’action et une durée de validité. Une modification impose une nouvelle relecture. La répétition de la même décision valide conserve le numéro attribué. Les outils donnés au modèle excluent la validation. Les fichiers locaux et les comptes sont à protéger par les permissions du poste. L’historique JSON est destiné à une instance MCP unique.
+
+## Exploitation
+
+Consulter le [guide](docs/guide.md) et les [résultats](README.md). Les bases locale et Docker sont indépendantes. Le chargement des modèles sur CPU peut prendre plusieurs minutes. L’essai local avec l’image générée du panneau a pris environ 223 secondes. Ce résultat isolé ne prédit pas la durée des autres questions.
+
+## Annexe historique du prototype documentaire
+
+Les éléments qui suivent décrivent la première version. Pour l’installation et les fonctionnalités actuelles, suivre les sections précédentes.
+
+
+### Étape 1 · RAG multimodal agentique
 
 ## 1. Objectif et périmètre
 

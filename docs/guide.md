@@ -84,3 +84,10 @@ python -m ranking.train --reviewed
 ~~~
 
 Le programme refuse un jeu incomplet et écrit les paires relues et le modèle expérimental dans data/secure. Il conserve le modèle et les scores d’origine. Comparer les trois résultats avant de décider de changer la configuration. L’option concerne le reclassement des passages documentaires. Le classificateur LoRA des tickets reste indépendant.
+
+
+## Contrôle avant démonstration
+
+La commande python -m maintidoc.check vérifie les services locaux. Ajouter --docker pour viser les ports 8502 et 8012. Les contrôles Ollama et adaptateur portent sur le poste hôte. Ils ne lancent aucune inférence.
+
+Si Docker est vide et que les 30 fiches fictives sont déjà indexées sous Windows, exécuter python -m ranking.seed_docker depuis le dépôt sur le poste. Cette opération ajoute uniquement les fiches pédagogiques et leurs vecteurs, ignore les identifiants existants et resynchronise Qdrant. Les décisions de relecture et les tickets restent propres à chaque installation.
