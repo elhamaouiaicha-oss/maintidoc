@@ -77,7 +77,21 @@ def get_open_tickets(equipment_id: str) -> dict:
         raise ValueError("Équipement inconnu")
     rows = [t for t in _tickets().values() if _can_read(t) and
             t["equipement"] == key and t["statut"] == "créé"]
-    return {"equipement": key, "tickets": rows}
+    tickets = []
+    lines = [f"{key} · {len(rows)} ticket(s) ouvert(s)"]
+    for row in rows:
+        item = {k: row[k] for k in ("numero", "titre", "priorite", "statut", "cree_le") if k in row}
+        refs = row.get("sources") or []
+        invalid = invalid_references(key, refs)
+        item["sources"] = [ref for ref in refs if not any(i in ref.upper() for i in invalid)]
+        lines.append(f"\n{item['numero']} · priorité {item['priorite']}\n{item['titre']}")
+        if invalid:
+            item["sources_invalides"] = invalid
+            lines.append("⚠ Référence inconnue ou liée à un autre équipement : " + ", ".join(invalid))
+        if item["sources"]:
+            lines.append("Sources : " + ", ".join(item["sources"]))
+        tickets.append(item)
+    return {"equipement": key, "tickets": tickets, "text": "\n".join(lines)}
 
 
 def _resoudre_equipement(texte: str) -> str | None:
