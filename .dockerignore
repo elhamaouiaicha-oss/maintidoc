@@ -10,3 +10,8 @@
 !ranking/model.json
 !data/
 !data/interventions.json
+
+!finetuning/
+!finetuning/__init__.py
+!finetuning/schema.py
+!requirements.txt

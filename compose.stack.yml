@@ -8,8 +8,9 @@ x-service: &service
     OLLAMA_HOST: http://host.docker.internal:11434
     MCP_URL: http://127.0.0.1:23000/mcp
   volumes:
-    - ./.local:/app/.local:ro
+    - ./.local/accounts.json:/app/.local/accounts.json:ro
     - records:/app/data
+    - ./finetuning/adaptateur:/app/finetuning/adaptateur:ro
     - models:/root/.cache/huggingface
 services:
   db:
@@ -43,6 +44,9 @@ services:
   telegram:
     <<: *service
     profiles: ["telegram"]
+    volumes:
+      - ./.local/accounts.json:/app/.local/accounts.json:ro
+      - ./.local/telegram.json:/app/.local/telegram.json:ro
     network_mode: service:mcp
     depends_on: [api]
     command: ["python","-m","maintidoc.bot"]
