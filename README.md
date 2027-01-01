@@ -8,7 +8,9 @@ Assistant de démonstration pour les techniciens de maintenance. Une question ou
 
 Sur une image de démonstration générée, **Qwen-VL identifie le voyant orange H2**. MaintiDoc consulte ensuite l’historique de PANNEAU-CMD-03 via MCP. Les trois interventions sont datées et référencées. La signification du voyant reste à confirmer dans le manuel.
 
-![Réponse Telegram montrant le voyant orange H2 et les interventions INT-0122, INT-0117 et INT-0101](docs/telegram-vision-mcp.png)
+| Photo et question envoyées avec `/analyze` | Réponse de MaintiDoc et historique MCP |
+| --- | --- |
+| ![Panneau PANNEAU-CMD-03 avec le voyant H2 orange et la question du technicien](docs/telegram-panneau.jpg) | ![Réponse Telegram montrant le voyant orange H2 et les interventions INT-0122, INT-0117 et INT-0101](docs/telegram-vision-mcp.png) |
 
 ### Du brouillon au ticket
 
