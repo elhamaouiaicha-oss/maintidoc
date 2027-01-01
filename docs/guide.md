@@ -69,3 +69,18 @@ docker compose --env-file .local/compose.env -f compose.stack.yml up --build -d
 ~~~
 
 Ajouter --profile telegram avant up uniquement après configuration, sans autre bot actif. Web sur 8502 et API sur 8012. Volumes distincts de la base locale, réimporter les PDF. Les poids LoRA sont montés en lecture seule depuis finetuning/adaptateur. Le modèle de base est téléchargé au premier classement. La construction CPU et le démarrage des cinq services ont été vérifiés sur Windows avec Docker Desktop. Les essais ont confirmé la santé de Streamlit, la consultation des documents, les trois interventions de PANNEAU-CMD-03 via MCP, les réponses HTTP de Qdrant et Ollama et la présence de l’adaptateur. L’inférence LoRA a été testée sous Windows. Le bot reste lancé sous Windows pendant ces essais, sans activer le profil Telegram dans Docker.
+
+
+## Relecture des passages et nouvel entraînement
+
+Dans la barre latérale du compte technicien ou administrateur, activer « Relire les exemples de recherche ». Le jeu d’entraînement contient 96 questions et celui de validation 24, avec dix passages candidats par question. Pour chaque question, lire les dix passages et cocher tous ceux qui permettent d’y répondre. Si aucun ne convient, laisser les dix cases vides et commenter le problème. Confirmer puis enregistrer. Pour corriger une décision, inclure les questions déjà relues. Le téléchargement JSONL contient les deux jeux et peut inclure les commentaires privés. Conserver le fichier hors Git.
+
+Les décisions restent dans data/secure/reviews.sqlite3. Elles sont liées au contenu exact des exemples et au compte connecté. Une relecture valide la pertinence du passage pour la question. Les fiches restent fictives. Une expertise métier et des manuels autorisés restent nécessaires. Le compte technicien partagé ne distingue pas plusieurs personnes.
+
+Une fois la totalité des deux jeux relue, exécuter depuis la racine du dépôt local dans le même environnement que l’interface.
+
+~~~powershell
+python -m ranking.train --reviewed
+~~~
+
+Le programme refuse un jeu incomplet et écrit les paires relues et le modèle expérimental dans data/secure. Il conserve le modèle et les scores d’origine. Comparer les trois résultats avant de décider de changer la configuration. L’option concerne le reclassement des passages documentaires. Le classificateur LoRA des tickets reste indépendant.

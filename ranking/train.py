@@ -32,7 +32,7 @@ def prepare():
     (BASE/"pairs.jsonl").write_text("".join(json.dumps(x,ensure_ascii=False)+"\n" for x in samples),encoding="utf8")
 
 
-def train(path):
+def train(path, output=MODEL):
     samples = [json.loads(line) for line in path.read_text(encoding="utf8").splitlines()]
     groups = {"train":[], "val":[]}
     for row in samples:
@@ -59,7 +59,7 @@ def train(path):
         results[name] = metrics(ranked)
     report = dict(version=1, weights=w, provenance=sorted({r["source"] for r in samples}),
                   training_pairs=len(train_rows), validation_queries=len(groups["val"]), scores=results)
-    MODEL.write_text(json.dumps(report,indent=2),encoding="utf8")
+    output.write_text(json.dumps(report,indent=2),encoding="utf8")
     print(report)
 
 
@@ -67,4 +67,21 @@ if __name__ == "__main__":
     import sys
     if "--prepare" in sys.argv:
         prepare()
-    train(BASE/"pairs.jsonl")
+    if "--reviewed" in sys.argv:
+        from maintidoc import review
+        rows = [json.loads(line) for line in review.SOURCE.read_text(encoding="utf8").splitlines()]
+        records = review.decisions()
+        reviewed = list(review.export(rows, records))
+        if len(reviewed) != len(rows):
+            raise SystemExit(f"Relecture incomplète ({len(reviewed)}/{len(rows)} questions). Aucun modèle écrit.")
+        for split in ("train", "val"):
+            labels = {c["label"] for line in reviewed for r in [json.loads(line)]
+                      if r["split"] == split for c in r["candidates"]}
+            if labels != {0,1}:
+                raise SystemExit("Chaque jeu doit contenir des exemples positifs et négatifs.")
+        folder = review.settings.data_dir / "secure"
+        pairs = folder / "reviewed.jsonl"
+        pairs.write_text("".join(reviewed), encoding="utf8")
+        train(pairs,folder / "reviewed-model.json")
+    else:
+        train(BASE/"pairs.jsonl")
