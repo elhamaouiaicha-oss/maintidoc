@@ -2,6 +2,9 @@ param([switch]$Telegram)
 $ErrorActionPreference = "Stop"
 Set-Location -LiteralPath $PSScriptRoot
 $py = (Resolve-Path .venv/Scripts/python.exe).Path
+if (!(Test-Path .env) -and !$env:PG_DSN) {
+    Write-Warning "Configurer PG_DSN dans .env selon le port de docker-compose.yml (voir .env.example)"
+}
 & $py -m maintidoc.access
 if ($LASTEXITCODE) { throw "Configuration inaccessible" }
 $env:QDRANT_URL = "local"
