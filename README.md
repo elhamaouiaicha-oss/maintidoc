@@ -4,11 +4,21 @@ Assistant de démonstration pour les techniciens de maintenance. Une question ou
 
 [Guide utilisateur](docs/guide.md) · [Architecture et limites](NOTE_TECHNIQUE.md) · [Expérience LoRA](finetuning/README.md)
 
-## Exemple de parcours
+## MaintiDoc en action sur Telegram
 
-> Sur PANNEAU-CMD-03, quel voyant est allumé ? Consulte les dernières interventions.
+Sur une image de démonstration générée, **Qwen-VL identifie le voyant orange H2**. MaintiDoc consulte ensuite l’historique de PANNEAU-CMD-03 via MCP. Les trois interventions sont datées et référencées. La signification du voyant reste à confirmer dans le manuel.
 
-Sur l’image de démonstration, Qwen-VL a reconnu le voyant orange H2. MCP a renvoyé les interventions INT-0122, INT-0117 et INT-0101. L’historique ne permet pas de déduire la signification du voyant sans sa légende technique.
+![Réponse Telegram montrant le voyant orange H2 et les interventions INT-0122, INT-0117 et INT-0101](docs/telegram-vision-mcp.png)
+
+### Du brouillon au ticket
+
+Ces deux captures montrent des essais distincts. La commande `/lora` propose un classement sans modifier le brouillon. La commande `/approve` enregistre la décision du technicien.
+
+| Avis LoRA sur une panne de convoyeur | Validation humaine d’un autre brouillon |
+| --- | --- |
+| ![LoRA suggère la catégorie mécanique, une priorité critique et un blocage](docs/telegram-lora.png) | ![Le technicien approuve le brouillon BRO-4F962F89 et obtient le ticket TCK-0003](docs/telegram-validation.png) |
+
+## Architecture
 
 ~~~mermaid
 flowchart TD
