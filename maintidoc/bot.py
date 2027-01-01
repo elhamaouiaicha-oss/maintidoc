@@ -73,6 +73,7 @@ async def handle(update, context):
                 if (msg.photo[-1].file_size or 0)>6_000_000:
                     await msg.reply_text("Photo trop grande.")
                     return
+                await msg.reply_text("Analyse de la photo en cours. Cela peut prendre plusieurs minutes.")
                 photo = await msg.photo[-1].get_file()
                 raw = bytes(await photo.download_as_bytearray())
                 question = arg if command == "/analyze" else msg.caption
@@ -123,6 +124,9 @@ async def handle(update, context):
             for draft in data.get("brouillons", []):
                 await review(draft)
     except (httpx.HTTPError, ValueError, KeyError):
+        if msg.photo:
+            await msg.reply_text("Analyse photo indisponible. Vérifiez la connexion et envoyez une vue nette de moins de 6 Mo.")
+            return
         await msg.reply_text("Action refusée, expirée ou service indisponible. Relisez le brouillon avec /review.")
 
 

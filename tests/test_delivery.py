@@ -157,3 +157,29 @@ def test_lora_telegram(local, monkeypatch):
     assert "secret" not in bot.format_answer(draft)
     draft["statut"]="créé"
     assert local.post(url,headers=headers("technicien")).status_code==409
+
+
+@pytest.mark.parametrize("timeout",[False,True])
+def test_photo_history_independent(local,monkeypatch,timeout):
+    import httpx
+    from maintidoc import mcp_client
+    def vision(raw, client):
+        assert max(Image.open(BytesIO(raw)).size)<=448
+        if timeout:
+            raise httpx.ReadTimeout("timeout")
+        return {"observation":"Voyant H2 orange"}
+    def call(name, **kw):
+        assert name=="get_equipment_history"
+        return {"interventions":[dict(id="INT-0117",date="2026-10-20",resume="Voyant")]}
+    monkeypatch.setattr(workflow,"describe_photo",vision)
+    monkeypatch.setattr(mcp_client,"call",call)
+    im=Image.new("RGB",(800,600),"white")
+    im.paste("orange",(0,0,200,200))
+    buf=BytesIO()
+    im.save(buf,"PNG")
+    r=local.post("/analyze",headers=headers("technicien"),files={"photo":("test.png",buf.getvalue())},
+                 data={"question":"PANNEAU-CMD-03 consulte les dernières interventions"})
+    assert r.status_code==200
+    text=r.json()["text"]
+    assert "INT-0117" in text and ("délai" if timeout else "H2") in text
+    assert not r.json()["brouillons"]

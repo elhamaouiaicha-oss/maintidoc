@@ -39,6 +39,8 @@ class State(TypedDict, total=False):
     history: list
     agent: bool
     observation: str
+    vision_failed: bool
+    history_only: bool
     result: object
     answer: Answer
 
@@ -51,7 +53,7 @@ def clean_photo(raw):
             if im.width * im.height > 16_000_000:
                 raise ValueError("Photo trop grande")
             image = ImageOps.exif_transpose(im).convert("RGB")
-            image.thumbnail((1280, 1280))
+            image.thumbnail((448, 448))
             buf = io.BytesIO()
             image.save(buf, "JPEG", quality=88)
             return buf.getvalue()
@@ -65,13 +67,21 @@ def observe(state):
     with Image.open(io.BytesIO(raw)) as image:
         if all(high - low < 3 for low, high in image.getextrema()):
             return {"observation": "INCERTAIN"}
-    result = ollama.Client(host=settings.ollama_host, timeout=300).chat(
+    import httpx
+    try:
+        return describe_photo(raw, ollama)
+    except (httpx.HTTPError, ollama.ResponseError, ConnectionError):
+        return {"observation":"INCERTAIN", "vision_failed":True}
+
+
+def describe_photo(raw, ollama):
+    result = ollama.Client(host=settings.ollama_host, timeout=360).chat(
         keep_alive=0,
         model=settings.vlm_model, messages=[
             {"role":"system", "content": POLICY},
             {"role":"user", "images":[raw], "content":
-             "Décris les repères, couleurs et références visibles. Si flou ou illisible, réponds INCERTAIN."}],
-        options={"temperature":0, "num_predict":160, "num_ctx":2048})
+             "En une phrase courte, indique uniquement le voyant allumé, sa couleur et son repère visible. Si illisible, réponds INCERTAIN."}],
+        options={"temperature":0, "num_predict":48, "num_ctx":1536, "num_thread":4})
     return {"observation": result["message"]["content"].strip()[:1000]}
 
 
@@ -81,6 +91,10 @@ def search(state):
         obs = state["observation"]
         if not obs or "INCERTAIN" in obs.upper():
             return {}
+        # Consultation explicite de l’historique sans charger un deuxième modèle.
+        if (not state.get("doc_id") and re.search(r"historique|interventions?", question, re.I)
+                and not re.search(r"manuel|document|procédure|pdf|ticket", question, re.I)):
+            return {"history_only":True}
         # Le contenu visuel reste dans le parcours documentaire sans outil d’écriture.
         question += "\nObservation visuelle non vérifiée : " + obs
     if state.get("agent") and not state.get("photo"):
@@ -93,6 +107,13 @@ def search(state):
 def verify(state):
     result = state.get("result")
     ask = "Pouvez-vous préciser le modèle, le repère et fournir une vue nette ou le manuel correspondant ?"
+    if state.get("vision_failed"):
+        return {"answer": Answer(text="Analyse visuelle indisponible ou délai dépassé. Aucun diagnostic établi.",
+                                 incertitudes=["Réessayez avec une vue rapprochée."])}
+    if state.get("history_only"):
+        return {"answer": Answer(text="Observation visuelle à confirmer · " + state["observation"]
+                                 + "\n\nL’historique seul ne confirme pas la signification du voyant. "
+                                 "Vérifiez la légende du manuel correspondant.")}
     if result is None:
         return {"answer": Answer(text=ask, clarification=ask, incertitudes=["Image ambiguë"])}
     text = result.text
