@@ -261,7 +261,12 @@ def main() -> None:
                     text += "\n\n" + " · ".join(answer.incertitudes)
                 hits = [h.to_dict() for h in getattr(result.get("result"), "hits", [])]
                 steps, brouillons = answer.etapes, answer.brouillons
-            except Exception:
+            except ValueError:
+                text = "Photo ou question invalide. Utilisez une image JPEG, PNG ou WebP de 6 Mo et 16 mégapixels maximum et une question de 2 000 caractères maximum."
+                hits, steps, brouillons = [], [], []
+            except Exception as exc:
+                import logging
+                logging.getLogger(__name__).error("Échec analyse (photo=%s) : %s", bool(photo), type(exc).__name__)
                 brouillons = []
                 text, hits, steps = "Analyse indisponible. Vérifiez la photo, Ollama et les services locaux.", [], []
         st.markdown(text)

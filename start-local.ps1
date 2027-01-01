@@ -18,7 +18,7 @@ function Start-MaintidocService($name,$port,$options) {
 }
 Start-MaintidocService mcp 23000 '-m maintidoc.mcp_server'
 Start-MaintidocService api 8011 '-m uvicorn maintidoc.api:app --host 127.0.0.1 --port 8011 --no-access-log'
-Start-MaintidocService web 8501 '-m streamlit run app.py --server.address=127.0.0.1 --server.port=8501 --server.headless=true'
+Start-MaintidocService web 8501 '-m streamlit run app.py --server.address=127.0.0.1 --server.port=8501 --server.headless=true --server.fileWatcherType=none'
 if ($Telegram) {
     if (!(Test-Path .local/telegram.json)) { throw "Configurer .local/telegram.json" }
     Start-MaintidocService telegram 0 '-m maintidoc.bot'
