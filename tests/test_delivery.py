@@ -134,3 +134,21 @@ def test_historique_fidele(local, monkeypatch):
         assert f"[{r['id']}] {r['date']} · Maintenance {r['type']}\n{r['resume']}" in answer
     assert "INT-" not in local.post("/ask",json=q,headers=headers("lecteur")).json()["text"]
     assert workflow.route(dict(question=q["question"]+" Prépare un ticket",agent=True))=="recherche"
+
+
+def test_lora_telegram(local, monkeypatch):
+    from maintidoc import tri, mcp_client
+    draft = dict(id="BRO-A", statut="brouillon", titre="Voyant", description="Orange",
+                 priorite="normale", equipement="POMPE-01", owner="secret")
+    def fake(name, **kw):
+        assert name=="get_ticket"
+        return draft
+    monkeypatch.setattr(mcp_client,"call",fake)
+    monkeypatch.setattr(tri,"suggerer",lambda d:dict(category="mecanique",priorite="haute",bloquant=True))
+    url = "/drafts/BRO-A/classification"
+    assert local.post(url,headers=headers("lecteur")).status_code==403
+    assert local.post(url,headers=headers("technicien")).json()["priorite"]=="haute"
+    assert draft["priorite"]=="normale"
+    assert "secret" not in bot.format_answer(draft)
+    draft["statut"]="créé"
+    assert local.post(url,headers=headers("technicien")).status_code==409

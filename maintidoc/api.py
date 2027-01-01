@@ -113,6 +113,28 @@ def review(draft_id: str):
     return result
 
 
+classification_lock = Lock()
+
+
+@app.post("/drafts/{draft_id}/classification")
+def classify(draft_id: str):
+    from . import tri
+    draft = call("get_ticket", ticket_id=draft_id)
+    if draft["statut"] != "brouillon":
+        raise HTTPException(409, "Brouillon actif requis")
+    if not classification_lock.acquire(blocking=False):
+        raise HTTPException(429, "Classement déjà en cours")
+    try:
+        suggestion = tri.suggerer(draft)
+        if not suggestion:
+            raise ValueError
+        return suggestion
+    except Exception:
+        raise HTTPException(503, "Avis LoRA indisponible")
+    finally:
+        classification_lock.release()
+
+
 @app.post("/drafts/{draft_id}/{action}")
 def decide(draft_id: str, action: str, req: Decision):
     if not req.confirmed or action not in ("approve","cancel"):

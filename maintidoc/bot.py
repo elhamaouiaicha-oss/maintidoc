@@ -21,6 +21,16 @@ def account_for(uid, kind):
 
 
 def format_answer(data):
+    if data.get("statut") == "brouillon":
+        return (f"Brouillon {data['id']} · {data['equipement']}\n"
+                f"{data['titre']}\n{data['description']}\n\n"
+                f"Priorité actuelle · {data['priorite']}\n"
+                f"Sources · {', '.join(data.get('sources') or []) or 'aucune'}\n"
+                "En attente de validation humaine.")
+    if "interventions" in data:
+        rows = [f"[{r['id']}] {r['date']} · {r['type']}\n{r['resume']}" for r in data["interventions"]]
+        return f"{data['equipement']} · Historique de démonstration\n\n" + (
+            "\n\n".join(rows) or "Aucune intervention.")
     if "text" in data:
         lines = [data["text"]]
         for item in data.get("citations", []):
@@ -57,7 +67,7 @@ async def handle(update, context):
                     await msg.reply_text("Consultez ce ticket depuis le client web.")
                     return
                 context.user_data[identifier] = record
-                await msg.reply_text(preview + f"\n/approve {identifier}\n/cancel {identifier}")
+                await msg.reply_text(preview + f"\n\nAvis facultatif · /lora {identifier}\n/approve {identifier}\n/cancel {identifier}")
 
             if msg.photo:
                 if (msg.photo[-1].file_size or 0)>6_000_000:
@@ -88,13 +98,25 @@ async def handle(update, context):
                 context.user_data.pop(arg,None)
                 await msg.reply_text(f"{arg} · {result['statut']} {result.get('numero','')}")
                 return
+            elif command == "/lora" and arg.startswith("BRO-") and arg[4:].isalnum():
+                try:
+                    result = await request("POST", f"/drafts/{arg}/classification")
+                except httpx.HTTPError:
+                    await msg.reply_text("Avis indisponible. Vérifiez le brouillon avec /review.")
+                    return
+                await msg.reply_text(
+                    f"Avis LoRA · {arg}\nCatégorie · {result['category']}\n"
+                    f"Priorité suggérée · {result['priorite']}\n"
+                    f"Bloquant · {'oui' if result['bloquant'] else 'non'}\n"
+                    f"Aucune modification. Relire avec /review {arg}")
+                return
             elif command == "/review" and arg.startswith("BRO-") and arg[4:].isalnum():
                 await review(arg)
                 return
             else:
                 await msg.reply_text("/ask question\n/analyze en légende de la photo\n/history équipement\n"
                     "/tickets équipement\n/create_ticket équipement | titre | description\n"
-                    "/review BRO-…\n/approve BRO-… ou /cancel BRO-… après relecture")
+                    "/lora BRO-… pour un avis facultatif\n/review BRO-…\n/approve BRO-… ou /cancel BRO-… après relecture")
                 return
             text = format_answer(data)
             await msg.reply_text(text[:3900])
@@ -108,10 +130,10 @@ def main():
     logging.getLogger("httpx").setLevel(logging.WARNING)
     data = json.loads(BOT_FILE.read_text(encoding="utf8"))
     app = Application.builder().token(data["token"]).build()
-    for name in ("start","ask","analyze","history","tickets","create_ticket","review","approve","cancel"):
+    for name in ("start","ask","analyze","history","tickets","create_ticket","lora","review","approve","cancel"):
         app.add_handler(CommandHandler(name,handle))
     app.add_handler(MessageHandler(filters.PHOTO,handle))
-    app.run_polling(drop_pending_updates=True)
+    app.run_polling(drop_pending_updates=False)
 
 
 if __name__ == "__main__":
