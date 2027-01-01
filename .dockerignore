@@ -8,6 +8,7 @@
 !maintidoc/*.py
 !ranking/
 !ranking/model.json
+!ranking/pairs.jsonl
 !data/
 !data/interventions.json
 

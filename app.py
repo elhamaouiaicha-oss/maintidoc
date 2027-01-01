@@ -140,8 +140,14 @@ def main() -> None:
     st.title("MaintiDoc — RAG multimodal agentique")
     st.caption("Texte, tableaux et figures de vos PDF — LLM local (Ollama), index PGVector.")
 
+    review_area = st.container()
     # ---------------------------------------------------------------- barre latérale
     with st.sidebar:
+        if "atelier" in access.roles() and st.toggle("Relire les exemples de recherche"):
+            from maintidoc.review import render
+            with review_area:
+                render(st)
+            return
         st.header("1. Document")
         admin = "admin" in access.roles()
         uploaded = st.file_uploader("Charger un PDF", type=["pdf"]) if admin else None
