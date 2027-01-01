@@ -117,3 +117,20 @@ def test_photo_history(local, monkeypatch):
     assert workflow.photo_history(state)["answer"].brouillons==["BRO-1"]
     state["question"]+=" si nécessaire"
     assert not workflow.photo_history(state)["answer"].brouillons
+
+
+def test_historique_fidele(local, monkeypatch):
+    import json
+    from pathlib import Path
+    from maintidoc import mcp_client
+    rows = json.loads((Path(__file__).parents[1]/"data/interventions.json").read_text(
+        encoding="utf8"))["interventions"]
+    rows = [r for r in rows if r["equipement"]=="PANNEAU-CMD-03"]
+    monkeypatch.setattr(mcp_client,"call",lambda *a,**kw:dict(
+        equipement="PANNEAU-CMD-03", interventions=rows, nombre_total=len(rows)))
+    q = {"question":"Quel est l'historique des pannes du panneau PANNEAU-CMD-03 ?"}
+    answer = local.post("/ask",json=q,headers=headers("technicien")).json()["text"]
+    for r in rows:
+        assert f"[{r['id']}] {r['date']} · Maintenance {r['type']}\n{r['resume']}" in answer
+    assert "INT-" not in local.post("/ask",json=q,headers=headers("lecteur")).json()["text"]
+    assert workflow.route(dict(question=q["question"]+" Prépare un ticket",agent=True))=="recherche"

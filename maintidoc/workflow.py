@@ -149,11 +149,51 @@ def photo_history(state):
     return {"answer": a}
 
 
+def route(state):
+    if state.get("photo"):
+        return "analyse_photo"
+    q = state["question"]
+    if (state.get("agent") and re.search(r"\b(?:historique|interventions?)\b", q, re.I)
+            and re.search(r"\b[A-Z]+(?:-[A-Z]+)*-\d+\b", q.upper())
+            and not re.search(r"\b(?:tickets?|brouillons?|manuels?|documents?|pdf)\b", q, re.I)):
+        return "historique_mcp"
+    return "recherche"
+
+
+def direct_history(state):
+    """Rendre chaque enregistrement tel quel, sans recomposer les faits avec le LLM."""
+    from . import access, mcp_client
+    ids = set(re.findall(r"\b[A-Z]+(?:-[A-Z]+)*-\d+\b", state["question"].upper()))
+    if "atelier" not in access.roles():
+        return {"answer": Answer(text="Historique réservé à l’atelier.")}
+    if len(ids) != 1:
+        return {"answer": Answer(text="Précisez un seul identifiant d’équipement.")}
+    equipment = ids.pop()
+    try:
+        data = mcp_client.call("get_equipment_history", equipement=equipment, limite=20)
+        rows = data["interventions"]
+        if data["equipement"] != equipment or any(r["equipement"] != equipment for r in rows):
+            raise ValueError
+        lines = [f"Historique de démonstration · {equipment}"]
+        if not rows:
+            lines.append("Aucune intervention enregistrée.")
+        if data["nombre_total"] > len(rows):
+            lines.append(f"{len(rows)} dernières interventions sur {data['nombre_total']}.")
+        for r in rows:
+            lines.append(f"[{r['id']}] {r['date']} · Maintenance {r['type']}\n{r['resume']}")
+        return {"answer": Answer(text="\n\n".join(lines),
+                                 etapes=[f"get_equipment_history({equipment})"])}
+    except Exception:
+        return {"answer": Answer(text="Historique indisponible. Vérifiez l’identifiant et le service MCP.")}
+
+
 builder = StateGraph(State)
 builder.add_node("analyse_photo", observe)
 builder.add_node("recherche", search)
 builder.add_node("verification", verify)
-builder.add_conditional_edges(START, lambda state: "analyse_photo" if state.get("photo") else "recherche")
+builder.add_node("historique_mcp", direct_history)
+builder.add_edge("historique_mcp", END)
+builder.add_conditional_edges(START, route)
 builder.add_edge("analyse_photo", "recherche")
 builder.add_edge("recherche", "verification")
 builder.add_node("historique_photo", photo_history)
