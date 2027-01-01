@@ -142,15 +142,13 @@ def run_agent(
     )
     from .access import roles
     outils_mcp = charger_outils_mcp_si_disponible() if "atelier" in roles() else []
-    if not re.search(r"\b(ticket|tickets|brouillon)\b", question, re.I) or re.search(
-        r"\b(sans|pas|annuler|supprimer)\b", question, re.I
-    ):
-        outils_mcp = [o for o in outils_mcp if o.name != "prepare_ticket"]
+    # Seul le parcours explicite du graphe prépare un brouillon.
+    outils_mcp = [o for o in outils_mcp if o.name != "prepare_ticket"]
     noms_mcp = {o.name for o in outils_mcp}
     from .workflow import POLICY
     prompt = POLICY + AGENT_PROMPT
     if outils_mcp:
-        prompt += "\n\n" + INSTRUCTIONS_MCP + COMPLEMENT_MCP
+        prompt += "\n\nConsulte les outils MCP en lecture seule. Ne prétends jamais avoir enregistré un brouillon ou créé un ticket."
     agent = _create_agent(model, make_tools(book, doc_id) + outils_mcp, prompt)
 
     messages = [(m["role"], m["content"]) for m in (history or [])[-6:]]
@@ -159,41 +157,11 @@ def run_agent(
         {"messages": messages}, config={"recursion_limit": 14}
     )
 
-    # Garde-fou MCP : un petit modèle annonce parfois un ticket sans appeler prepare_ticket.
-    def _a_prepare(res) -> bool:
-        return any(getattr(m, "name", None) == "prepare_ticket" for m in res["messages"])
-
-    relance = False
-    if "prepare_ticket" in noms_mcp and re.search(r"ticket", question, re.I) and not _a_prepare(result):
-        relance = True
-        result = agent.invoke(
-            {
-                "messages": result["messages"]
-                + [
-                    (
-                        "user",
-                        "Tu n'as pas appelé prepare_ticket. Si un ticket est justifié, appelle "
-                        "maintenant prepare_ticket (équipement, titre, description, priorité, "
-                        "sources) puis donne l'identifiant du brouillon. Sinon, explique "
-                        "pourquoi aucun ticket n'est nécessaire.",
-                    )
-                ]
-            },
-            config={"recursion_limit": 14},
-        )
-
     steps = []
     for m in result["messages"]:
         for call in getattr(m, "tool_calls", None) or []:
             steps.append(f"{call['name']}({', '.join(f'{k}={v!r}' for k, v in call['args'].items())})")
 
-    if relance:
-        steps.append("relance : prepare_ticket n'avait pas été appelé")
-    # Brouillons de tickets lus dans les réponses de l'outil (jamais dans le texte du LLM).
-    brouillons: list[str] = []
-    for m in result["messages"]:
-        if getattr(m, "name", None) == "prepare_ticket":
-            brouillons += re.findall(r"BRO-[0-9A-F]{8}", str(m.content))
     mcp_utilise = any(getattr(m, "name", None) in noms_mcp for m in result["messages"])
 
     if not book.hits and not mcp_utilise:
@@ -210,9 +178,6 @@ def run_agent(
     if isinstance(final, list):  # contenu par blocs
         final = "".join(b.get("text", "") if isinstance(b, dict) else str(b) for b in final)
     texte = final.strip()
-    if "prepare_ticket" in noms_mcp and not brouillons and re.search(r"ticket", texte, re.I):
-        texte += (
-            "\n\n⚠️ Contrôle MaintiDoc : aucun brouillon de ticket n'a été enregistré dans "
-            "le système. Aucun ticket n'a été préparé."
-        )
-    return AgentResult(text=texte, hits=book.hits, steps=steps, brouillons=brouillons)
+    if re.search(r"\b(?:ticket|brouillon)\b", question, re.I) and not any(t.startswith("get_open_tickets(") for t in steps):
+        texte = "Aucun brouillon confirmé. Indiquez la panne et demandez explicitement de préparer un ticket pour un équipement identifié."
+    return AgentResult(text=texte, hits=book.hits, steps=steps)

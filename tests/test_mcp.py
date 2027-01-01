@@ -215,3 +215,16 @@ def test_decisions_et_identites(serveur):
     assert api.post(path+"/cancel",headers=tech,json=body).json()["statut"]=="annulé"
     body["approval_token"]=view["approve"]
     assert api.post(path+"/approve",headers=tech,json=body).status_code==409
+
+
+def test_demande_explicite_convoyeur(serveur):
+    from maintidoc import workflow
+    client, _ = serveur
+    q = ("La courroie du CONVOYEUR-02 est cassée et toute la ligne de production est arrêtée. "
+         "Consulte les dernières interventions et prépare un ticket de maintenance.")
+    answer = workflow.run(q)["answer"]
+    assert len(answer.brouillons)==1 and "INT-0131" in answer.text
+    draft=client.call("get_ticket", ticket_id=answer.brouillons[0])
+    assert draft["statut"]=="brouillon" and draft["sources"]==["INT-0131"]
+    assert "sous tension" not in answer.text+draft["description"]
+    assert not workflow.run("Ne prépare pas de ticket. Prépare un ticket pour CONVOYEUR-02 si nécessaire.")["answer"].brouillons

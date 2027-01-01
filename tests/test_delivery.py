@@ -138,7 +138,7 @@ def test_historique_fidele(local, monkeypatch):
     for r in rows:
         assert f"[{r['id']}] {r['date']} · Maintenance {r['type']}\n{r['resume']}" in answer
     assert "INT-" not in local.post("/ask",json=q,headers=headers("lecteur")).json()["text"]
-    assert workflow.route(dict(question=q["question"]+" Prépare un ticket",agent=True))=="recherche"
+    assert workflow.route(dict(question=q["question"]+" Prépare un ticket",agent=True))=="brouillon_mcp"
 
 
 def test_lora_telegram(local, monkeypatch):
@@ -183,3 +183,13 @@ def test_photo_history_independent(local,monkeypatch,timeout):
     text=r.json()["text"]
     assert "INT-0117" in text and ("délai" if timeout else "H2") in text
     assert not r.json()["brouillons"]
+
+
+def test_draft_failure(local,monkeypatch):
+    from maintidoc import mcp_client
+    q="Prépare un ticket pour CONVOYEUR-02. Courroie cassée."
+    monkeypatch.setattr(mcp_client,"call",lambda *args,**kw: {})
+    answer=workflow.run(q)["answer"]
+    assert not answer.brouillons and "non confirmé" in answer.text
+    result=SimpleNamespace(text="Il faut remettre le convoyeur sous tension.",hits=[])
+    assert "sous tension" not in workflow.verify({"result":result})["answer"].text

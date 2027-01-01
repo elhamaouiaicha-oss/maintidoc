@@ -117,6 +117,8 @@ def verify(state):
     if result is None:
         return {"answer": Answer(text=ask, clarification=ask, incertitudes=["Image ambiguë"])}
     text = result.text
+    if re.search(r"sous tension|remise en marche|redémarr|rebrancher|réalimenter", text, re.I):
+        return {"answer":Answer(text="Réponse suspendue. Consultez la procédure de sécurité validée avec un technicien habilité.")}
     refs = sorted(set(int(i) for i in re.findall(r"\[S(\d{1,5})\]", text)))
     citations = [Citation(reference=f"S{i}", document=h.metadata.get("filename", h.doc_id),
                           page=h.page, extrait=h.content[:450])
@@ -174,10 +176,49 @@ def photo_history(state):
     return {"answer": a}
 
 
+def requested_draft(question):
+    return bool(re.search(r"\b(?:pr[ée]par(?:e|er|ez)|cr[ée](?:e|er|ez)|r[ée]dig(?:e|er|ez))\s+(?:un |le |ce )?(?:ticket|brouillon)\b",question,re.I))
+
+
+def direct_draft(state):
+    from . import access, mcp_client
+    q = state["question"].strip()
+    if "atelier" not in access.roles():
+        return {"answer": Answer(text="Préparation réservée à l’atelier.")}
+    ids = set(re.findall(r"\b(?!INT-|TCK-|BRO-)[A-Z]+(?:-[A-Z]+)*-\d+\b", q.upper()))
+    if len(ids)!=1 or re.search(r"\b(?:ne|pas|sans|si|aucun|jamais|exemple|annule|explique|comment|pourquoi|uniquement)\b|n['’]|sous tension|redémarr",q,re.I):
+        msg="Aucun brouillon demandé à MCP. Précisez une seule machine, le problème observé et une demande explicite sans consigne de manipulation."
+        return {"answer":Answer(text=msg, clarification=msg)}
+    equipment=ids.pop()
+    steps=[]
+    try:
+        data=mcp_client.call("get_equipment_history",equipement=equipment,limite=5)
+        rows=data["interventions"]
+        if data["equipement"]!=equipment or any(r["equipement"]!=equipment for r in rows):
+            raise ValueError
+        steps.append(f"get_equipment_history({equipment})")
+        history="\n\n".join(f"[{r['id']}] {r['date']} · {r['resume']}" for r in rows)
+        title="Signalement de maintenance · "+equipment
+        draft=mcp_client.call("prepare_ticket",equipement=equipment,titre=title,
+                              description="Signalement du technicien · "+q,
+                              sources=[r["id"] for r in rows])
+        if (draft["statut"]!="brouillon" or draft["equipement"]!=equipment
+                or not re.fullmatch(r"BRO-[A-F0-9]{8}",draft["id"])):
+            raise ValueError
+        steps.append(f"prepare_ticket({equipment})")
+        text=(f"Historique de démonstration · {equipment}\n\n"+(history or "Aucune intervention enregistrée.")
+              +f"\n\nBrouillon {draft['id']} enregistré. Relisez le signalement avant toute validation. Aucun ticket créé.")
+        return {"answer":Answer(text=text,brouillons=[draft["id"]],etapes=steps)}
+    except Exception:
+        return {"answer":Answer(text="Enregistrement non confirmé par MCP. Vérifiez l’équipement et le service avant de réessayer.",etapes=steps)}
+
+
 def route(state):
     if state.get("photo"):
         return "analyse_photo"
     q = state["question"]
+    if state.get("agent") and requested_draft(q):
+        return "brouillon_mcp"
     if (state.get("agent") and re.search(r"\b(?:historique|interventions?)\b", q, re.I)
             and re.search(r"\b[A-Z]+(?:-[A-Z]+)*-\d+\b", q.upper())
             and not re.search(r"\b(?:tickets?|brouillons?|manuels?|documents?|pdf)\b", q, re.I)):
@@ -216,6 +257,8 @@ builder = StateGraph(State)
 builder.add_node("analyse_photo", observe)
 builder.add_node("recherche", search)
 builder.add_node("verification", verify)
+builder.add_node("brouillon_mcp", direct_draft)
+builder.add_edge("brouillon_mcp", END)
 builder.add_node("historique_mcp", direct_history)
 builder.add_edge("historique_mcp", END)
 builder.add_conditional_edges(START, route)
