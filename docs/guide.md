@@ -26,7 +26,9 @@ Le lanceur ignore les ports occupés. Consulter .local/*.err.log en cas de panne
 
 ## Telegram privé
 
-Créer un bot avec BotFather et obtenir son identifiant utilisateur numérique personnel Telegram. Copier docs/telegram.example.json vers .local/telegram.json et remplacer les deux valeurs fictives uniquement dans la copie locale. La clé du bot et la clé MaintiDoc sont distinctes. Ne jamais partager le jeton. Réserver le compte technicien à une seule personne et utiliser un compte distinct pour chaque autre utilisateur. Telegram transmet les messages et photos à un service externe. Utiliser uniquement des données de démonstration autorisées.
+Pour associer le bot depuis le terminal, lancer python -m maintidoc.pair, coller le jeton en saisie masquée et envoyer la commande complète affichée en privé au bot. Cette commande lance aussi le bot. Ne pas lancer de deuxième instance. /lora suivi du numéro du brouillon propose un avis sans changer la priorité.
+
+Autre méthode manuelle — créer un bot avec BotFather et obtenir son identifiant utilisateur numérique personnel Telegram. Copier docs/telegram.example.json vers .local/telegram.json et remplacer les deux valeurs fictives uniquement dans la copie locale. La clé du bot et la clé MaintiDoc sont distinctes. Ne jamais partager le jeton. Réserver le compte technicien à une seule personne et utiliser un compte distinct pour chaque autre utilisateur. Telegram transmet les messages et photos à un service externe. Utiliser uniquement des données de démonstration autorisées.
 
 Avec les services déjà actifs, lancer .\.venv\Scripts\python -m maintidoc.bot dans un terminal dédié. Arrêter avec Ctrl+C. Pour un démarrage groupé, utiliser .\start-local.ps1 -Telegram une seule fois.
 
@@ -36,6 +38,7 @@ Avec les services déjà actifs, lancer .\.venv\Scripts\python -m maintidoc.bot 
 /history CONVOYEUR-02
 /tickets CONVOYEUR-02
 /create_ticket CONVOYEUR-02 | Courroie | Signalement fictif
+/lora BRO-XXXXXXXX
 /review BRO-XXXXXXXX
 /cancel BRO-XXXXXXXX
 ~~~
@@ -65,4 +68,4 @@ Créer les comptes avec python -m maintidoc.access depuis l’environnement inst
 docker compose --env-file .local/compose.env -f compose.stack.yml up --build -d
 ~~~
 
-Ajouter --profile telegram avant up uniquement après configuration, sans autre bot actif. Web sur 8502 et API sur 8012. Volumes distincts de la base locale, réimporter les PDF. Les poids LoRA locaux ne sont pas inclus dans l’image. La configuration Compose a été vérifiée, la construction et le démarrage complet restent à valider avec accès aux registres.
+Ajouter --profile telegram avant up uniquement après configuration, sans autre bot actif. Web sur 8502 et API sur 8012. Volumes distincts de la base locale, réimporter les PDF. Les poids LoRA sont montés en lecture seule depuis finetuning/adaptateur. Le modèle de base est téléchargé au premier classement. La configuration Compose a été vérifiée, la construction et le démarrage complet restent à valider avec accès aux registres.
