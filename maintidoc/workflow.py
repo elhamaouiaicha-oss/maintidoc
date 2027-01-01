@@ -62,12 +62,16 @@ def clean_photo(raw):
 def observe(state):
     import ollama
     raw = clean_photo(state["photo"])
+    with Image.open(io.BytesIO(raw)) as image:
+        if all(high - low < 3 for low, high in image.getextrema()):
+            return {"observation": "INCERTAIN"}
     result = ollama.Client(host=settings.ollama_host, timeout=300).chat(
+        keep_alive=0,
         model=settings.vlm_model, messages=[
             {"role":"system", "content": POLICY},
             {"role":"user", "images":[raw], "content":
              "Décris les repères, couleurs et références visibles. Si flou ou illisible, réponds INCERTAIN."}],
-        options={"temperature":0, "num_predict":160})
+        options={"temperature":0, "num_predict":160, "num_ctx":2048})
     return {"observation": result["message"]["content"].strip()[:1000]}
 
 

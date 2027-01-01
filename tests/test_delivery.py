@@ -57,7 +57,12 @@ def test_ambiguite(local, monkeypatch):
             return {"message":{"content":"INCERTAIN"}}
     monkeypatch.setattr(ollama,"Client", lambda **kwargs: Fake())
     out=BytesIO()
-    Image.new("RGB",(40,40),"white").save(out,"PNG")
+    sample = Image.new("RGB",(40,40),"white")
+    sample.save(out,"PNG")
+    assert workflow.observe({"photo":out.getvalue()})["observation"] == "INCERTAIN"
+    sample.paste("black",(0,0,20,20))
+    out = BytesIO()
+    sample.save(out,"PNG")
     result=local.post("/analyze",headers=headers("lecteur"),files={"photo":("x.png",out.getvalue())},
                       data={"question":"Quel modèle ?"})
     assert result.status_code==200
