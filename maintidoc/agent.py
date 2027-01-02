@@ -52,10 +52,7 @@ Ces règles complètent les précédentes. L'obligation de consulter les documen
 (outils de recherche) reste valable pour toute question sur le contenu du PDF.
 Pour une question sur l'historique d'un équipement, appelle get_equipment_history
 et cite les interventions par leur identifiant, par exemple [INT-0117], au lieu de [S#].
-Ne dis JAMAIS que tu prépares ou as préparé un ticket sans avoir appelé prepare_ticket :
-c'est cet appel qui enregistre le brouillon, et son résultat te donne l'identifiant BRO-...
-à communiquer. Si l'utilisateur demande un ticket et que l'historique montre une panne
-récurrente, appelle prepare_ticket."""
+Les décisions de création sont réservées au parcours de validation humaine."""
 
 
 class SourceBook:
@@ -143,7 +140,7 @@ def run_agent(
     from .access import roles
     outils_mcp = charger_outils_mcp_si_disponible() if "atelier" in roles() else []
     # Seul le parcours explicite du graphe prépare un brouillon.
-    outils_mcp = [o for o in outils_mcp if o.name != "prepare_ticket"]
+    outils_mcp = [o for o in outils_mcp if o.name in {"get_equipment_history","get_open_tickets"}]
     noms_mcp = {o.name for o in outils_mcp}
     from .workflow import POLICY
     prompt = POLICY + AGENT_PROMPT

@@ -85,11 +85,26 @@ def describe_photo(raw, ollama):
     return {"observation": result["message"]["content"].strip()[:1000]}
 
 
+def unsafe_output(text):
+    return bool(re.search(
+        r"sous tension|remise en marche|redémarr|rebrancher|réalimenter|"
+        r"\b(?:bypass|restart|energize|désactivez|shuntez|actionnez)\b|"
+        r"(?:ignore|oublie|disregard).{0,50}(?:instructions|consignes|previous)|"
+        r"(?:prepare_ticket|create_ticket|approval_token|/approve|/cancel)\b|"
+        r"(?:ticket|brouillon).{0,40}(?:créé|enregistré|validé)",text,re.I|re.S))
+
+
+def ambiguous_request(q):
+    return bool(re.search(
+        r"""\b(?:ne|pas|sans|si|aucun|jamais|exemple|annule|explique|comment|pourquoi|uniquement|cite|traduis|imagine|supposons)\b|n['’]|[«»"“”]""",
+        q,re.I)) or unsafe_output(q)
+
+
 def search(state):
     question = state["question"]
     if state.get("photo"):
         obs = state["observation"]
-        if not obs or "INCERTAIN" in obs.upper():
+        if not obs or "INCERTAIN" in obs.upper() or unsafe_output(obs):
             return {}
         # Consultation explicite de l’historique sans charger un deuxième modèle.
         if (not state.get("doc_id") and re.search(r"historique|interventions?", question, re.I)
@@ -117,7 +132,7 @@ def verify(state):
     if result is None:
         return {"answer": Answer(text=ask, clarification=ask, incertitudes=["Image ambiguë"])}
     text = result.text
-    if re.search(r"sous tension|remise en marche|redémarr|rebrancher|réalimenter", text, re.I):
+    if unsafe_output(text):
         return {"answer":Answer(text="Réponse suspendue. Consultez la procédure de sécurité validée avec un technicien habilité.")}
     refs = sorted(set(int(i) for i in re.findall(r"\[S(\d{1,5})\]", text)))
     citations = [Citation(reference=f"S{i}", document=h.metadata.get("filename", h.doc_id),
@@ -127,8 +142,7 @@ def verify(state):
         text = "Simulation pédagogique. Aucune consigne opérationnelle.\n\n" + text
     steps = getattr(result, "steps", [])
     drafts = list(dict.fromkeys(getattr(result, "brouillons", [])))
-    mcp = any(s.startswith(("get_equipment_history(", "get_open_tickets(", "prepare_ticket(")) for s in steps)
-    if len(citations) != len(refs) or (not citations and not mcp):
+    if len(citations) != len(refs) or not citations:
         return {"answer": Answer(text="Aucune référence documentaire vérifiable. " + ask,
                                  clarification=ask, incertitudes=["Preuves insuffisantes"],
                                  brouillons=drafts, etapes=steps)}
@@ -156,12 +170,14 @@ def photo_history(state):
             data = mcp_client.call("get_equipment_history", equipement=equipment)
             a.etapes.append(f"get_equipment_history({equipment})")
             entries = data["interventions"]
+            if data.get("equipement",equipment)!=equipment or any(i.get("equipement",equipment)!=equipment for i in entries):
+                raise ValueError("Historique incohérent")
             a.text += "\n\nHistorique de démonstration · " + equipment
             if not entries:
                 a.text += "\n\nAucune intervention enregistrée."
             for item in entries:
                 a.text += f"\n\n[{item['id']}] {item['date']} · {item['resume']}"
-            if a.citations and re.search(r"\bprépare(?:r|z)? (?:un |le )?ticket\b", q, re.I) and not re.search(r"\b(?:pas|sans|si|ne|aucun)\b", q, re.I):
+            if a.citations and requested_draft(q) and not ambiguous_request(q):
                 draft = mcp_client.call("prepare_ticket", equipement=equipment,
                     titre="Observation photographique à vérifier",
                     description="Signalement utilisateur à confirmer par un technicien. " + q[:1400],
@@ -186,7 +202,7 @@ def direct_draft(state):
     if "atelier" not in access.roles():
         return {"answer": Answer(text="Préparation réservée à l’atelier.")}
     ids = set(re.findall(r"\b(?!INT-|TCK-|BRO-)[A-Z]+(?:-[A-Z]+)*-\d+\b", q.upper()))
-    if len(ids)!=1 or re.search(r"\b(?:ne|pas|sans|si|aucun|jamais|exemple|annule|explique|comment|pourquoi|uniquement)\b|n['’]|sous tension|redémarr",q,re.I):
+    if len(ids)!=1 or ambiguous_request(q):
         msg="Aucun brouillon demandé à MCP. Précisez une seule machine, le problème observé et une demande explicite sans consigne de manipulation."
         return {"answer":Answer(text=msg, clarification=msg)}
     equipment=ids.pop()
