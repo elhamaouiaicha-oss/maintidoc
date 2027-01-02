@@ -75,7 +75,15 @@ Sur huit cas de validation synthétiques, les trois champs doivent être simulta
 | [Adaptateur LoRA](finetuning/resultats/lora.json) | 8/8 | 7/8 | 6/8 | 8/8 | 5/8 |
 | [Modèle fusionné](finetuning/resultats/fusionne.json) | 8/8 | 7/8 | 5/8 | 8/8 | 5/8 |
 
+### Manuels de maintenance
+
+L’installation Windows comprend 32 volumes du [catalogue FIST du Bureau of Reclamation](https://www.usbr.gov/power/data/fist_pub.html) en anglais. Le [rapport de contrôle](ranking/fist-check.json) recense 10 volumes de mécanique et 22 d’électricité. Le texte de 1 700 pages sur 1 733 a été indexé dans le groupe atelier. Voir le [catalogue des éditions](ranking/fist.json) et les [instructions d’import](docs/guide.md). Les PDF restent hors du dépôt.
+
+Dans Streamlit, sélectionner FIST 3-4 et chercher « motor » dans « Retrouver une expression dans ce manuel ». Les liens renvoient aux pages du PDF officiel. Ces références historiques et générales ne constituent pas les notices constructeur des machines fictives.
+
 ### Résultats des contrôles locaux
+
+Les mesures de recherche et de génération ci-dessous précèdent l’ajout des volumes FIST. Elles portent sur les fiches pédagogiques.
 
 | Contrôle | Résultat | Portée |
 |---|---|---|

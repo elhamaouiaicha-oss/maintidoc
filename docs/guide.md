@@ -126,3 +126,20 @@ python -m ranking.chain
 ~~~
 
 Chaque question donne le code de la fiche, sans sa valeur de suivi. Le moteur recherche trois passages. Seules les fiches fictives parmi ces résultats sont présentées au modèle. Le rang indiqué est celui obtenu après ce filtre. Le contrôle compare le code DEMO, le nom, la page et l’extrait cité au PDF original. Les six essais ont réussi. Le premier a pris 190,23 s avec le chargement initial et les suivants entre 22,45 et 25,42 s. Ces mesures concernent une recherche textuelle ciblée. Elles ne couvrent ni les photos, ni les questions ouvertes, ni une évaluation de Qwen.
+
+
+## Import des manuels FIST
+
+Le poste Windows utilise le groupe atelier. Les 32 PDF du [Bureau of Reclamation](https://www.usbr.gov/power/data/fist_pub.html) restent dans data/secure/fist, hors Git. Le catalogue ranking/fist.json répertorie les titres, les éditions, les URL et les empreintes SHA-256. Les éditions les plus anciennes datent de 1991. Vérifier les droits applicables avant toute redistribution et la pertinence des éditions avant usage. Le corpus ne doit pas servir de procédure opérationnelle.
+
+Depuis le dépôt avec les dépendances de requirements.txt, les comptes locaux et PostgreSQL initialisés, exécuter sous un compte administrateur autorisé pour ce corpus. La commande déclare ces sources pour le groupe atelier. Le téléchargement est évité quand le PDF existe déjà. Le script refuse une édition différente et ne remplace pas un document existant.
+
+~~~powershell
+$env:QDRANT_URL = "local"
+python -m ranking.fist
+python -m ranking.check_fist
+~~~
+
+Cet import spécifique utilise PyMuPDF pour le texte, sans extraction des images ni OCR. Les pages comportant moins de 40 caractères extraits ou certaines mentions de droits de tiers sont exclues. Le vecteur BGE-M3 de chaque page encode le titre abrégé et jusqu’à 14 mots-clés TF-IDF. Le passage textuel complet normalisé est conservé dans PostgreSQL. La recherche littérale dans Streamlit retrouve une expression même si elle ne figure pas dans les mots-clés.
+
+Le contrôle compare chaque passage au texte extrait et vérifie, pour chaque volume, la consultation d’une page et une recherche par vecteur dans pgvector et Qdrant avec les deux profils. Il vérifie les droits et l’intégrité des données. La pertinence des réponses sur ces manuels reste à évaluer séparément.
