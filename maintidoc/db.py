@@ -58,14 +58,14 @@ CREATE INDEX IF NOT EXISTS images_clip_idx
 
 def init_db() -> None:
     """Crée l'extension pgvector et les tables (idempotent)."""
-    with psycopg.connect(settings.pg_dsn, autocommit=True) as conn:
+    with psycopg.connect(settings.pg_dsn, connect_timeout=6, autocommit=True) as conn:
         conn.execute("CREATE EXTENSION IF NOT EXISTS vector")
         conn.execute(SCHEMA)
 
 
 def connect() -> psycopg.Connection:
     """Connexion avec les types pgvector enregistrés. À utiliser avec `with`."""
-    conn = psycopg.connect(settings.pg_dsn, autocommit=True, row_factory=dict_row)
+    conn = psycopg.connect(settings.pg_dsn, connect_timeout=6, autocommit=True, row_factory=dict_row)
     register_vector(conn)
     return conn
 
