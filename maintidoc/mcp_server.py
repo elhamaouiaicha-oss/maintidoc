@@ -107,7 +107,7 @@ def _resoudre_equipement(texte: str) -> str | None:
 
 # --------------------------------------------------------------------- outils
 @mcp.tool()
-def get_equipment_history(equipement: str, limite: int = 5) -> dict:
+def get_equipment_history(equipement: str = "", limite: int = 5, equipment_id: str = "") -> dict:
     """Consulte l'historique des dernières interventions de maintenance d'un équipement.
 
     Lecture seule. `equipement` : identifiant (ex. "PANNEAU-CMD-03") ou nom
@@ -116,6 +116,11 @@ def get_equipment_history(equipement: str, limite: int = 5) -> dict:
     de préparer un ticket.
     """
     _require_technician()
+    if equipment_id and equipement and equipment_id != equipement:
+        raise ValueError("Identifiants contradictoires")
+    equipement = equipment_id or equipement
+    if not equipement.strip():
+        raise ValueError("Identifiant obligatoire")
     identifiant = _resoudre_equipement(equipement)
     if identifiant is None:
         connus = list(_lire("interventions.json", {}).get("equipements", {}))
@@ -185,6 +190,8 @@ def prepare_ticket(
     }
     with _verrou:
         tickets = _tickets()
+        from .approval import pending
+        pending(brouillon["id"],access.digest(brouillon))
         tickets[brouillon["id"]] = brouillon
         _ecrire_tickets(tickets)
     return {**brouillon, "message": "Brouillon enregistré : en attente de validation humaine."}
@@ -208,9 +215,11 @@ def get_ticket(ticket_id: str) -> dict:
 
 
 @mcp.tool()
-def create_ticket(draft_id: str, approval_token: str) -> dict:
+def create_ticket(draft_id: str = "", approval_token: str = "", equipment_id: str = "",
+                  title: str = "", description: str = "") -> dict:
     """Applique uniquement une décision signée concernant ce brouillon précis."""
-    return _decide(draft_id, approval_token, "approve")
+    fields = (equipment_id,title,description)
+    return _decide(draft_id, approval_token, "approve", fields if any(fields) else None)
 
 
 @mcp.tool()
@@ -219,10 +228,27 @@ def cancel_ticket(draft_id: str, approval_token: str) -> dict:
     return _decide(draft_id, approval_token, "cancel")
 
 
-def _decide(draft_id, token, action):
+def _decide(draft_id, token, action, fields=None):
     _require_technician()
     with _verrou:
         tickets = _tickets()
+        if fields:
+            matches = [t for t in tickets.values() if _can_read(t)
+                       and (not draft_id or t["id"] == draft_id)
+                       and (t["equipement"],t["titre"],t["description"]) == fields]
+            valid = []
+            for item in matches:
+                if item["statut"]=="brouillon":
+                    try:
+                        access.check(token,action,access.digest(item))
+                    except PermissionError:
+                        continue
+                elif item.get("decision") != [action,access.actor.get(),access.digest(token)]:
+                    continue
+                valid.append(item["id"])
+            if len(valid)!=1:
+                raise PermissionError("Brouillon signé requis")
+            draft_id = valid[0]
         ticket = tickets.get(draft_id)
         if not ticket or not _can_read(ticket):
             raise ValueError("Brouillon introuvable")
@@ -236,6 +262,8 @@ def _decide(draft_id, token, action):
             raise PermissionError("Identité différente")
         if action == "approve":
             check_sources(ticket["equipement"], ticket.get("sources") or [])
+        from .approval import resume
+        resume(ticket,action)
         ticket.update(decision=[action, user, fingerprint], valide_par=user,
                       statut="créé" if action == "approve" else "annulé",
                       decide_le=datetime.now(timezone.utc).isoformat())
