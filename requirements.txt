@@ -37,3 +37,7 @@ python-multipart>=0.0.20
 peft>=0.17
 accelerate>=1
 psutil>=5.9
+
+scikit-learn
+
+requests

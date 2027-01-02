@@ -1,0 +1,258 @@
+[
+  {
+    "url": "https://www.usbr.gov/power/data/fist/FIST_2-1_(5-2024).pdf",
+    "title": "Alignment of Rotating Machinery, May 2024",
+    "sha256": "41f1c14af8dfe4e30dea16f65814c9fd11838ec610688f307f26ca639401be28",
+    "pages": 109,
+    "volume": "2-1",
+    "family": "Mécanique"
+  },
+  {
+    "url": "https://www.usbr.gov/power/data/fist/fist2_2/FIST2-2_8.16.pdf",
+    "title": "Field Balancing Large Rotating Machinery, August 2016",
+    "sha256": "4202c226b67080f0825e03a66d02f3931de57998e28876b7a5319a3755b17452",
+    "pages": 44,
+    "volume": "2-2",
+    "family": "Mécanique"
+  },
+  {
+    "url": "https://www.usbr.gov/power/data/fist/FIST_2-3_(1-2021).pdf",
+    "title": "Mechanical Maintenance of Mechanical and Digital Governors for Hydroelectric Units, January 2021",
+    "sha256": "f8339988ae526e2fee4199da346d895b4dad9cf947a2b412c55d81caa360cff4",
+    "pages": 66,
+    "volume": "2-3",
+    "family": "Mécanique"
+  },
+  {
+    "url": "https://www.usbr.gov/power/data/fist/FIST_2-6_(01-2026).pdf",
+    "title": "Maintenance of Auxiliary Mechanical Equipment, January 2026",
+    "sha256": "b847b1d5b4cf91f60f1ddc657102b2d0039afef67b8b59e254578b47b3222f17",
+    "pages": 86,
+    "volume": "2-6",
+    "family": "Mécanique"
+  },
+  {
+    "url": "https://www.usbr.gov/power/data/fist/FIST_2-7_(5-2024).pdf",
+    "title": "Mechanical Overhaul Procedures for Hydroelectric and Large Pump Units, May 2024",
+    "sha256": "65fb94cc658122c80e8b1b805be06d555882a144f72945c86cf0fe1c0bac596b",
+    "pages": 73,
+    "volume": "2-7",
+    "family": "Mécanique"
+  },
+  {
+    "url": "https://www.usbr.gov/power/data/fist/FIST_2-8_(8-2022).pdf",
+    "title": "Inspection of Steel Penstocks and Pressure Conduits, August 2022",
+    "sha256": "9658a16047fbc71df367e38844d04048648392761b9a2f387214b4f29fe4009f",
+    "pages": 49,
+    "volume": "2-8",
+    "family": "Mécanique"
+  },
+  {
+    "url": "https://www.usbr.gov/power/data/fist/FIST_2-9_(8-2022).pdf",
+    "title": "Inspection of Unfired Pressure Vessels, August 2022",
+    "sha256": "23372f138daafb22ba5456199dfbd4585aca617f87af68a08671dc552aa75c50",
+    "pages": 41,
+    "volume": "2-9",
+    "family": "Mécanique"
+  },
+  {
+    "url": "https://www.usbr.gov/power/data/fist/FIST_2-10_(5-2024).pdf",
+    "title": "Maintenance, Inspection, and Testing of Electric and Hydraulic Elevators, May 2024",
+    "sha256": "81fc0eb1502a35e26467a8f50940ec3db571b89c99f070bb8e85b1df6a66f9e5",
+    "pages": 44,
+    "volume": "2-10",
+    "family": "Mécanique"
+  },
+  {
+    "url": "https://www.usbr.gov/power/data/fist/FIST_2-12_(5-2024).pdf",
+    "title": "Mechanical Maintenance of Hydroelectric and Large Pump Units, May 2024",
+    "sha256": "b58a960549279447decd31a7bc9aca076d0658eb6ab9b0c494bf506144cecff2",
+    "pages": 62,
+    "volume": "2-12",
+    "family": "Mécanique"
+  },
+  {
+    "url": "https://www.usbr.gov/power/data/fist/fist3_1/vol3-1.pdf",
+    "title": "Testing Solid Insulation of Electrical Equipment, December 1991",
+    "sha256": "40b3db57a6e30fc2be5772dcbc14a29a1bcec26fc31ca3ac2b36f3daca3c26ff",
+    "pages": 69,
+    "volume": "3-1",
+    "family": "Électricité"
+  },
+  {
+    "url": "https://www.usbr.gov/power/data/fist/fist3_2/vol3-2.pdf",
+    "title": "Testing and Maintenance of High Voltage Bushings, November 1991",
+    "sha256": "6b7a39ca90d9b0f976e4e897b20a9991967af8a797bf6936537368f7ddf3a75b",
+    "pages": 10,
+    "volume": "3-2",
+    "family": "Électricité"
+  },
+  {
+    "url": "https://www.usbr.gov/power/data/fist/fist3_4/vol3-4.pdf",
+    "title": "Keeping Motor Windings Dry, November 1991",
+    "sha256": "9a8e23d4510faf88e3c1f0ad41c556459f9722bdf561ec11831d8281d73db741",
+    "pages": 10,
+    "volume": "3-4",
+    "family": "Électricité"
+  },
+  {
+    "url": "https://www.usbr.gov/power/data/fist/fist3_6/fist3-6.pdf",
+    "title": "Storage Battery Maintenance and Principles, April 2020",
+    "sha256": "7dbd9eb50627fe107335146cdb600381d267754c7029e7421e5467c75449cb53",
+    "pages": 115,
+    "volume": "3-6",
+    "family": "Électricité"
+  },
+  {
+    "url": "https://www.usbr.gov/power/data/fist/fist3_7/vol3-7.pdf",
+    "title": "Painting of Transformers and Circuit Breakers, November 1991",
+    "sha256": "2494a3f14e63bf9ec93939a403ccda5f3bc7ff90515649ad1eabfd788d017ad4",
+    "pages": 6,
+    "volume": "3-7",
+    "family": "Électricité"
+  },
+  {
+    "url": "https://www.usbr.gov/power/data/fist/FIST_3-8_(9-2021).pdf",
+    "title": "Field Test Procedure for Protective Relays September, 2021",
+    "sha256": "980d3e0dd56dd47878596bbfb0e3595457b1947c9d7c26db68bb928857eb0975",
+    "pages": 125,
+    "volume": "3-8",
+    "family": "Électricité"
+  },
+  {
+    "url": "https://www.usbr.gov/power/data/fist/fist3_9/vol3-9.pdf",
+    "title": "Methods for Coordinating System Protective Equipment, December 1991",
+    "sha256": "1e06876a427ad21d14d26fda7669c916424e3cdcc5f46fab3f69d440c1a3da3b",
+    "pages": 17,
+    "volume": "3-9",
+    "family": "Électricité"
+  },
+  {
+    "url": "https://www.usbr.gov/power/data/fist/fist3_10/vol3-10.pdf",
+    "title": "Watt-Hour Meter Maintenance and Testing, January 1992",
+    "sha256": "2d6a3901eab8c9ad0b0fc0682e41ac29ca5f39c2b5c43d66a2b92248d0a19983",
+    "pages": 72,
+    "volume": "3-10",
+    "family": "Électricité"
+  },
+  {
+    "url": "https://www.usbr.gov/power/data/fist/fist_vol_3/vol3-11.pdf",
+    "title": "Generator Thrust Bearing Insulation and Oil Film Resistance, May 1991",
+    "sha256": "7999d0a6444445b6a916b4afc80c0a616f194a2766d292119bc87441c7fbb1de",
+    "pages": 3,
+    "volume": "3-11",
+    "family": "Électricité"
+  },
+  {
+    "url": "https://www.usbr.gov/power/data/fist/fist_vol_3/vol3-12.pdf",
+    "title": "Correcting the Ratio and Phase Angle Characteristics of Bushing Current Transformers, May 1991",
+    "sha256": "0310b9dcbf84405f884cc08a0fa6d83334438831c79fd584cad21eb8869bf2e4",
+    "pages": 4,
+    "volume": "3-12",
+    "family": "Électricité"
+  },
+  {
+    "url": "https://www.usbr.gov/power/data/fist/FIST_3-14_(01-2026).pdf",
+    "title": "Excitation Systems for Hydroelectric Units, January 2026",
+    "sha256": "5ad657beaca9e3f340874cf88a95eb77b886e346f987bac6c8db47a89cca15be",
+    "pages": 82,
+    "volume": "3-14",
+    "family": "Électricité"
+  },
+  {
+    "url": "https://www.usbr.gov/power/data/fist/FIST_3-16_(5-2024).pdf",
+    "title": "Maintenance of Power Circuit Breakers, May 2024",
+    "sha256": "dc7f194a7fe23ffce23ef326f4efd9d6645df99801f900a2bd7a71bdbe7c4621",
+    "pages": 99,
+    "volume": "3-16",
+    "family": "Électricité"
+  },
+  {
+    "url": "https://www.usbr.gov/power/data/fist/fist3_17/fist3-17.pdf",
+    "title": "Power Circuit Breaker Problems, January 1992",
+    "sha256": "23c7ba73b50708ed7a304e7e55db29482725d1c6f4b4911ab4cda24ff45abbe0",
+    "pages": 7,
+    "volume": "3-17",
+    "family": "Électricité"
+  },
+  {
+    "url": "https://www.usbr.gov/power/data/fist/fist_vol_3/vol3-18.pdf",
+    "title": "Replacing Glaze Burned Insulators, June 1991",
+    "sha256": "2e947cc4d220e22e6388f9d8aad46e3c4fe3f747a92faee7e690e6bc7a613c78",
+    "pages": 2,
+    "volume": "3-18",
+    "family": "Électricité"
+  },
+  {
+    "url": "https://www.usbr.gov/power/data/fist/fist_vol_3/vol3-19.pdf",
+    "title": "Correction for Faulty Operation of Mercury Switches, June 1991",
+    "sha256": "a9c51db6319824da0e7e53d4ae9953c3189fd8adfaa439365ba559af27440729",
+    "pages": 2,
+    "volume": "3-19",
+    "family": "Électricité"
+  },
+  {
+    "url": "https://www.usbr.gov/power/data/fist/fist_vol_3/vol3-20.pdf",
+    "title": "General Guide for Checkout of New Electrical Facilities, June 1991",
+    "sha256": "893f8f23e98a2c738e8cfd88b9bf2d839d11d9040d4e5b1aa5460e548d5fdf40",
+    "pages": 4,
+    "volume": "3-20",
+    "family": "Électricité"
+  },
+  {
+    "url": "https://www.usbr.gov/power/data/fist/fist_vol_3/vol3-25.pdf",
+    "title": "Doble Testing of Coupling Capacitors, June 1991",
+    "sha256": "d1598903de8dd6bc2b16651e7f6c9c4007a834336fc6c4e828aa64efdccd3bb1",
+    "pages": 3,
+    "volume": "3-25",
+    "family": "Électricité"
+  },
+  {
+    "url": "https://www.usbr.gov/power/data/fist/fist_vol_3/vol3-26.pdf",
+    "title": "Failures of Pedestal-Type (Pin and Cap) Insulators, June 1991",
+    "sha256": "edab82f869b468859015b516df48e97f6fc9dbf636b7160c1832941859f59bbd",
+    "pages": 2,
+    "volume": "3-26",
+    "family": "Électricité"
+  },
+  {
+    "url": "https://www.usbr.gov/power/data/fist/fist_vol_3/vol3-28.pdf",
+    "title": "Installation of Connectors on PMG Wiring, June 1991",
+    "sha256": "250089dfe9a6c1452937c24021f8859c5b453e82dbb362ce84a4e7dfdc747b1c",
+    "pages": 2,
+    "volume": "3-28",
+    "family": "Électricité"
+  },
+  {
+    "url": "https://www.usbr.gov/power/data/fist/fist3_30/fist3_30.pdf",
+    "title": "Transformer Maintenance, October 2000",
+    "sha256": "8f14532af9a50398f0e929a055924f2fe176e3b2f8940f82cc4b6ce0cd8e61a5",
+    "pages": 87,
+    "volume": "3-30",
+    "family": "Électricité"
+  },
+  {
+    "url": "https://www.usbr.gov/power/data/fist/fist3_31/fist3-31.pdf",
+    "title": "Transformer Diagnostics, June 2003",
+    "sha256": "0c71f5985a7f09c2e6f275c143f191eff6cb8b4434c6d3268924b843e7881fd6",
+    "pages": 71,
+    "volume": "3-31",
+    "family": "Électricité"
+  },
+  {
+    "url": "https://www.usbr.gov/power/data/fist/FIST_4-1A_(01-2026).pdf",
+    "title": "Maintenance Scheduling for Mechanical Equipment, January 2026",
+    "sha256": "6d261ac273006987de66f8ce8f9b560ec240a9127290e7188b5c747c471a6565",
+    "pages": 200,
+    "volume": "4-1A",
+    "family": "Mécanique"
+  },
+  {
+    "url": "https://www.usbr.gov/power/data/fist/FIST_4-1B_(01-2026).pdf",
+    "title": "Maintenance Scheduling for Electrical Equipment, January 2026",
+    "sha256": "94dfd4ec006b9856793cbfa0ccc2d2a0412587e9abad129f13e6603b7ec1fb13",
+    "pages": 167,
+    "volume": "4-1B",
+    "family": "Électricité"
+  }
+]
