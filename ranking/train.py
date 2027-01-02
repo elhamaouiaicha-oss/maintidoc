@@ -84,4 +84,6 @@ if __name__ == "__main__":
         pairs.write_text("".join(reviewed), encoding="utf8")
         train(pairs,folder / "reviewed-model.json")
     else:
+        from .audit import check
+        check([json.loads(line) for line in (BASE/"pairs.jsonl").read_bytes().splitlines()])
         train(BASE/"pairs.jsonl")
