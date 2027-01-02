@@ -82,6 +82,7 @@ Sur huit cas de validation synthétiques, les trois champs doivent être simulta
 | [Recherche documentaire](ranking/benchmark.json) | 114/120 dans le top 5, dont 23/24 en validation | 109 premiers résultats correspondent à la fiche attendue et au texte de la page |
 | Accès lecteur | 30/30 refus attendus | Fiches du groupe atelier |
 | [Citations générées](ranking/citations.json) | 2/2 références exactes | Deux pages imposées à Llama 3.2 3B via Ollama |
+| [Recherche et génération](ranking/chain.json) | 6/6 références vérifiées | Une question avec identifiant par fiche de validation, sans page imposée, avec Llama 3.2 3B |
 | [CLIP multilingue](ranking/vision.json) | Le texte décrivant le panneau obtient le meilleur score en français et en anglais | Une capture comparée à deux descriptions par langue |
 | [Audit automatique](ranking/audit.json) | 960 paires d’entraînement et 240 de validation contrôlées | Fiches fictives, relecture humaine distincte |
 

@@ -1,0 +1,41 @@
+{
+  "model": "llama3.2:3b",
+  "cases": [
+    {
+      "code": "CV-20",
+      "rank": 1,
+      "verified": true,
+      "seconds": 190.23
+    },
+    {
+      "code": "CV-25",
+      "rank": 1,
+      "verified": true,
+      "seconds": 24.03
+    },
+    {
+      "code": "CV-30",
+      "rank": 1,
+      "verified": true,
+      "seconds": 24.56
+    },
+    {
+      "code": "PAN-05",
+      "rank": 1,
+      "verified": true,
+      "seconds": 25.42
+    },
+    {
+      "code": "PAN-10",
+      "rank": 1,
+      "verified": true,
+      "seconds": 23.55
+    },
+    {
+      "code": "PAN-15",
+      "rank": 1,
+      "verified": true,
+      "seconds": 22.45
+    }
+  ]
+}

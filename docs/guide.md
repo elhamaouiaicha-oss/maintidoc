@@ -108,3 +108,21 @@ Le programme refuse un jeu incomplet et écrit les paires relues et le modèle e
 La commande python -m maintidoc.check vérifie les services locaux. Ajouter --docker pour viser les ports 8502 et 8012. Les contrôles Ollama et adaptateur portent sur le poste hôte. Ils ne lancent aucune inférence.
 
 Si Docker est vide et que les 30 fiches fictives sont déjà indexées sous Windows, exécuter python -m ranking.seed_docker depuis le dépôt sur le poste. Cette opération ajoute uniquement les fiches pédagogiques et leurs vecteurs, ignore les identifiants existants et resynchronise Qdrant. Les décisions de relecture et les tickets restent propres à chaque installation.
+
+
+## Inventaire et relecture
+
+Dans Streamlit, le compte administrateur peut sélectionner « Manuel métier » pendant le chargement d’un PDF, indiquer la provenance, la famille et la version, puis confirmer les droits du groupe choisi. L’inventaire indique les documents déclarés et indexés. L’administrateur doit contrôler les autorisations et éviter les doublons entre éditions. Les fichiers déjà indexés sans déclaration ne sont pas comptés.
+
+Dans « Relire les exemples de recherche », le technicien peut télécharger la fiche correspondant à chaque passage avant de décider. Les deux barres de progression comptent uniquement les décisions enregistrées pour les données actuelles. Une modification d’une question ou de ses candidats impose une nouvelle relecture.
+
+## Vérification des citations sans page imposée
+
+Pour reproduire cet essai sur le poste Windows, utiliser les 30 fiches indexées, Qdrant local synchronisé et le modèle Ollama llama3.2:3b.
+
+~~~powershell
+$env:QDRANT_URL = "local"
+python -m ranking.chain
+~~~
+
+Chaque question donne le code de la fiche, sans sa valeur de suivi. Le moteur recherche trois passages. Seules les fiches fictives parmi ces résultats sont présentées au modèle. Le rang indiqué est celui obtenu après ce filtre. Le contrôle compare le code DEMO, le nom, la page et l’extrait cité au PDF original. Les six essais ont réussi. Le premier a pris 190,23 s avec le chargement initial et les suivants entre 22,45 et 25,42 s. Ces mesures concernent une recherche textuelle ciblée. Elles ne couvrent ni les photos, ni les questions ouvertes, ni une évaluation de Qwen.
