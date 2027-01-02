@@ -48,12 +48,14 @@ def build_chunk_rows(extracted: ExtractedPDF) -> list[dict]:
     return rows
 
 
-def ingest_pdf(path: str | Path, progress: Progress | None = None, *, group="atelier", version="1", family="autre") -> dict:
+def ingest_pdf(path: str | Path, progress: Progress | None = None, *, group="atelier", version="1", family="autre", manual_source=None, confirmed=False) -> dict:
     """Indexe un PDF. Ré-indexer le même fichier remplace son contenu."""
     progress = progress or _noop
     from .access import roles
     if "admin" not in roles() or group not in ("public", "atelier", "admin"):
         raise PermissionError("Indexation réservée à l’administrateur")
+    from .register import manual_record
+    declaration = manual_record(manual_source,family,version,confirmed) if manual_source is not None else {}
     path = Path(path)
     import pymupdf
     if path.stat().st_size > 25_000_000:
@@ -75,7 +77,7 @@ def ingest_pdf(path: str | Path, progress: Progress | None = None, *, group="ate
     with db.connect() as conn, conn.transaction():
         db.replace_document(
             conn, extracted.doc_id, extracted.filename, extracted.n_pages,
-            {"group": group, "version": version, "family": family}
+            {"group": group, "version": version, "family": family, **declaration}
         )
 
         # --- texte + tableaux -> BGE-M3 -> chunks

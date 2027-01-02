@@ -150,14 +150,31 @@ def main() -> None:
             return
         st.header("1. Document")
         admin = "admin" in access.roles()
+        if admin and st.toggle("Inventaire des manuels métier"):
+            from maintidoc.register import render
+            with review_area:
+                render(st,_documents())
+            return
+        manual_source,confirmed = None,False
         uploaded = st.file_uploader("Charger un PDF", type=["pdf"]) if admin else None
         if uploaded:
             group = st.selectbox("Accès au PDF", ["atelier","admin","public"])
             version = st.text_input("Version du document", "1", max_chars=30)
             family = st.text_input("Famille", "autre", max_chars=60)
+            if st.checkbox("Manuel métier",key="manual-"+uploaded.file_id):
+                manual_source = st.text_input("Provenance (éditeur, référence)",max_chars=160,key="src-"+uploaded.file_id)
+                confirmed = st.checkbox("Je confirme les droits pour le groupe sélectionné",
+                                        key="rights-"+uploaded.file_id+group)
         if uploaded is not None and st.button("Indexer ce PDF", type="primary"):
             from maintidoc.ingestion import ingest_pdf
 
+            if manual_source is not None:
+                from maintidoc.register import manual_record
+                try:
+                    manual_record(manual_source,family,version,confirmed)
+                except ValueError as exc:
+                    st.warning(str(exc))
+                    st.stop()
             settings.uploads_dir.mkdir(parents=True, exist_ok=True)
             import hashlib
             import re
@@ -176,7 +193,8 @@ def main() -> None:
                 status.caption(msg)
 
             try:
-                stats = ingest_pdf(target, progress, group=group, version=version, family=family)
+                stats = ingest_pdf(target, progress, group=group, version=version, family=family,
+                                   manual_source=manual_source, confirmed=confirmed)
                 st.success(
                     f"{stats['text_chunks']} passages, {stats['tables']} tableaux, "
                     f"{stats['images']} images indexés."
