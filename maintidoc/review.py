@@ -58,19 +58,32 @@ def export(rows, records):
         yield json.dumps({**row, "candidates":labels, "review":review}, ensure_ascii=False)+"\n"
 
 
+def progress(rows, records):
+    stats = {}
+    for split in ("train","val"):
+        group = [r for r in rows if r["split"]==split]
+        done = [r for r in group if access.digest(r) in records]
+        stats[split] = (sum(len(r["candidates"]) for r in done),
+                        sum(len(r["candidates"]) for r in group),len(group)-len(done))
+    return stats
+
+
 def render(st):
     require_role()
     rows = [json.loads(line) for line in SOURCE.read_text(encoding="utf8").splitlines()]
     records = decisions()
     st.subheader("Relecture des passages")
     st.caption("Exemples fictifs. Évaluez la pertinence de chaque passage pour la question affichée.")
+    stats = progress(rows,records)
+    for s,label in [("train","Entraînement"),("val","Validation")]:
+        reviewed,total,left = stats[s]
+        st.progress(reviewed/total if total else 0,
+                    text=f"{label} · {reviewed}/{total} passages relus · {left} questions restantes")
+    st.caption("Seules les relectures enregistrées pour la version actuelle des passages sont comptées.")
     split = st.radio("Jeu", ["train","val"], horizontal=True,
                      format_func=lambda v:"Entraînement" if v=="train" else "Validation")
     group = [r for r in rows if r["split"]==split]
     pending = [r for r in group if access.digest(r) not in records]
-    n = sum(len(r["candidates"]) for r in group)
-    count = n - sum(len(r["candidates"]) for r in pending)
-    st.progress(count/n, text=f"{count} passages relus sur {n}")
     if records:
         st.download_button("Exporter les questions relues (les deux jeux)",
                            "".join(export(rows,records)), "relecture.jsonl", "application/x-ndjson")
@@ -84,6 +97,16 @@ def render(st):
     record = records.get(key,{})
     version = key+str(record.get("revision"))
     st.write(row["query"])
+    with st.expander("Consulter une fiche PDF avant de décider"):
+        codes = sorted(c["code"] for c in row["candidates"])
+        code = st.selectbox("Fiche originale",codes,key=version+"pdf")
+        import re
+        if code and re.fullmatch(r"(PAN|CV)-[0-9]{2}",code):
+            pdf = SOURCE.parent/"demo"/(code+".pdf")
+            if pdf.is_file():
+                st.download_button("Télécharger la fiche",pdf.read_bytes(),pdf.name,"application/pdf")
+            else:
+                st.caption("Fiche indisponible dans cette installation.")
     st.caption("Cochez tous les passages pertinents. Laissez tout décoché si aucun ne convient.")
     with st.form("review-"+version):
         selected = []

@@ -31,3 +31,11 @@ def test_review(tmp_path,monkeypatch):
         review.save(row,[],"",None)
     with pytest.raises(PermissionError):
         list(review.export(rows,rec))
+
+
+def test_progress_ignores_outdated_reviews():
+    row = dict(split="train",query="a",candidates=[{},{}])
+    val = dict(row,split="val")
+    records = {access.digest(row):{}}
+    assert review.progress([row,val],records)=={"train":(2,2,0),"val":(0,2,1)}
+    assert review.progress([dict(row,query="b"),val],records)["train"]==(0,2,1)

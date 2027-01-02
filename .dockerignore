@@ -16,3 +16,6 @@
 !finetuning/__init__.py
 !finetuning/schema.py
 !requirements.txt
+
+!ranking/demo/
+!ranking/demo/*.pdf

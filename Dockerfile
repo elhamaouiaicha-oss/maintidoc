@@ -9,5 +9,6 @@ COPY finetuning/__init__.py finetuning/schema.py ./finetuning/
 ENV PATH="/app/.venv/bin:$PATH" PYTHONDONTWRITEBYTECODE=1
 COPY app.py ./
 COPY maintidoc/*.py ./maintidoc/
+COPY ranking/demo/*.pdf ./ranking/demo/
 COPY ranking/model.json ranking/pairs.jsonl ./ranking/
 COPY data/interventions.json ./data/
