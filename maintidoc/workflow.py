@@ -235,6 +235,9 @@ def route(state):
     q = state["question"]
     if state.get("agent") and requested_draft(q):
         return "brouillon_mcp"
+    if (state.get("agent") and re.search(r"\btickets?\b",q,re.I)
+            and not re.search(r"\b(?:manuel|pdf|document|historique|interventions?)\b",q,re.I)):
+        return "tickets_mcp"
     if (state.get("agent") and re.search(r"\b(?:historique|interventions?)\b", q, re.I)
             and re.search(r"\b[A-Z]+(?:-[A-Z]+)*-\d+\b", q.upper())
             and not re.search(r"\b(?:tickets?|brouillons?|manuels?|documents?|pdf)\b", q, re.I)):
@@ -269,7 +272,24 @@ def direct_history(state):
         return {"answer": Answer(text="Historique indisponible. Vérifiez l’identifiant et le service MCP.")}
 
 
+def direct_tickets(state):
+    from . import access, mcp_client
+    ids = set(re.findall(r"\b(?!INT-|TCK-|BRO-)[A-Z]+(?:-[A-Z]+)*-\d+\b",state["question"].upper()))
+    if "atelier" not in access.roles() or len(ids)!=1:
+        return {"answer":Answer(text="Lecture réservée à l’atelier. Indiquez un seul équipement.")}
+    equipment = ids.pop()
+    try:
+        result = mcp_client.call("get_open_tickets",equipment_id=equipment)
+        if result["equipement"] == equipment:
+            return {"answer":Answer(text=result["text"],etapes=[f"get_open_tickets({equipment})"])}
+    except Exception:
+        pass
+    return {"answer":Answer(text="Liste des tickets indisponible. Vérifiez la référence et le service MCP.")}
+
+
 builder = StateGraph(State)
+builder.add_node("tickets_mcp",direct_tickets)
+builder.add_edge("tickets_mcp",END)
 builder.add_node("analyse_photo", observe)
 builder.add_node("recherche", search)
 builder.add_node("verification", verify)
