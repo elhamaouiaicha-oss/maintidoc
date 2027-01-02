@@ -216,6 +216,12 @@ def main() -> None:
                     default = i
         choice = st.selectbox("Document interrogé", labels, index=default)
         doc_id = options[choice]
+        meta = next((d["metadata"] for d in docs if d["doc_id"]==doc_id),{})
+        if meta.get("collection")=="FIST":
+            st.caption(meta["edition"])
+            st.warning("Document d’étude en anglais. Vérifiez la date et la procédure applicable à votre équipement.")
+            if meta["url"].startswith("https://www.usbr.gov/power/data/fist/"):
+                st.link_button("Consulter le PDF officiel",meta["url"])
 
         photo = st.file_uploader("Photographie à analyser", type=["jpg","jpeg","png","webp"])
         if photo:
@@ -231,6 +237,9 @@ def main() -> None:
         if st.button("Effacer la conversation"):
             st.session_state["messages"] = []
 
+    if meta.get("collection")=="FIST" and meta.get("url","").startswith("https://www.usbr.gov/power/data/fist/"):
+        from maintidoc.manual_search import render
+        render(st,doc_id,meta)
     if st.session_state.get("scope") != doc_id:
         st.session_state["messages"] = []
         st.session_state["scope"] = doc_id

@@ -140,6 +140,8 @@ def verify(state):
                  for i,h in enumerate(result.hits,1) if i in refs]
     if any(h.metadata.get("synthetic") for i,h in enumerate(result.hits,1) if i in refs):
         text = "Simulation pédagogique. Aucune consigne opérationnelle.\n\n" + text
+    if any(h.metadata.get("collection")=="FIST" for i,h in enumerate(result.hits,1) if i in refs):
+        text = "Source FIST à usage documentaire. Vérifiez l’édition et le manuel constructeur avant toute décision.\n\n" + text
     steps = getattr(result, "steps", [])
     drafts = list(dict.fromkeys(getattr(result, "brouillons", [])))
     if len(citations) != len(refs) or not citations:
