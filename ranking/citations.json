@@ -1,0 +1,21 @@
+{
+  "model": "llama3.2:3b",
+  "cases": [
+    {
+      "pdf": "PAN-05.pdf",
+      "page": 1,
+      "expected": "DEMO-104",
+      "output": "DEMO-104 [S1]",
+      "verified": true,
+      "seconds": 39.82
+    },
+    {
+      "pdf": "CV-20.pdf",
+      "page": 1,
+      "expected": "DEMO-119",
+      "output": "DEMO-119 [S1]",
+      "verified": true,
+      "seconds": 6.88
+    }
+  ]
+}

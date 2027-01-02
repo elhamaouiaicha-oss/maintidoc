@@ -36,3 +36,4 @@ python-telegram-bot>=21,<23
 python-multipart>=0.0.20
 peft>=0.17
 accelerate>=1
+psutil>=5.9
