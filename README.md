@@ -81,6 +81,17 @@ L’installation Windows comprend 32 volumes du [catalogue FIST du Bureau of Rec
 
 Dans Streamlit, sélectionner FIST 3-4 et chercher « motor » dans « Retrouver une expression dans ce manuel ». Les liens renvoient aux pages du PDF officiel. Ces références historiques et générales ne constituent pas les notices constructeur des machines fictives.
 
+### Deux essais dans Streamlit sur FIST 3-30
+
+Après l’import, sélectionner **FIST 3-30 – Transformer Maintenance** sans joindre de photo. Les questions sont en français et le manuel est en anglais. Les numéros de page renvoient au [PDF officiel](https://www.usbr.gov/power/data/fist/fist3_30/fist3_30.pdf).
+
+| Mode | Question à poser | Réponse observée avec Qwen2.5 7B |
+|---|---|---|
+| RAG simple | Quelle est la durée de vie moyenne d’un transformateur GSU selon le manuel ? Cite la source et la page. | Le modèle retrouve une estimation de **20 à 25 ans** sous les hypothèses de charge, de température et d’entretien décrites [page 7](https://www.usbr.gov/power/data/fist/fist3_30/fist3_30.pdf#page=7). |
+| Agent LangChain | Consulte les pages 7 et 9 du manuel FIST 3-30. Que signifient les abréviations A, FA, O, FO et W concernant le refroidissement des transformateurs ? Cite les sources au format [S1], [S2]. | L’agent cite la [page 9](https://www.usbr.gov/power/data/fist/fist3_30/fist3_30.pdf#page=9) et identifie l’air (A), l’air forcé (FA), l’huile (O), la circulation forcée d’huile (FO) et l’échangeur eau/huile (W). |
+
+**Limite observée.** Lors du premier essai sur le refroidissement, sans indication de page, l’agent a retrouvé cinq passages mais le contrôle des citations a rejeté la réponse. Le second essai montre que l’agent sait exploiter une page indiquée. Sa capacité à retrouver seul cette page reste à améliorer.
+
 ### Résultats des contrôles locaux
 
 Les mesures de recherche et de génération ci-dessous précèdent l’ajout des volumes FIST. Elles portent sur les fiches pédagogiques.
