@@ -64,7 +64,7 @@ def clip_embed_images(paths: Sequence[str | Path]) -> list[list[float]]:
 @lru_cache(maxsize=1)
 def _clip_text():
     import os
-    name = os.getenv("CLIP_TEXT_MODEL")
+    name = os.getenv("CLIP_TEXT_MODEL", "sentence-transformers/clip-ViT-B-32-multilingual-v1")
     if not name:
         return _clip_model()
     from sentence_transformers import SentenceTransformer
