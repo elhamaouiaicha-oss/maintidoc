@@ -47,13 +47,30 @@ Envoyer une photo avec /analyze et la question en légende. Remplacer BRO-XXXXXX
 
 ## Architecture et limites
 
-PyMuPDF et LlamaIndex alimentent PostgreSQL avec pgvector. Tesseract est utilisé pour l’OCR. BGE-M3 encode le texte. CLIP représente les images. CLIP_TEXT_MODEL permet de sélectionner sentence-transformers/clip-ViT-B-32-multilingual-v1 après téléchargement. Qdrant embarqué réplique les passages. PostgreSQL filtre les droits. LangGraph orchestre observation, recherche, vérification des références et historique photo. Une référence existante ne garantit pas que le passage justifie chaque phrase. La validation humaine est une étape séparée du graphe. Le serveur MCP conserve les brouillons sur disque, vérifie les droits et la preuve signée avant décision. Utiliser une seule instance MCP par stockage. Streamlit appelle les modules locaux. Telegram utilise FastAPI sur 8011 avec authentification Bearer et quota.
+PyMuPDF et LlamaIndex alimentent PostgreSQL avec pgvector. Tesseract est utilisé pour l’OCR. BGE-M3 encode le texte. CLIP représente les images. CLIP_TEXT_MODEL utilise sentence-transformers/clip-ViT-B-32-multilingual-v1 par défaut. Une valeur vide réutilise le modèle image pour le texte. Qdrant embarqué réplique les passages. PostgreSQL filtre les droits. LangGraph orchestre observation, recherche, vérification des références et historique photo. Une référence existante ne garantit pas que le passage justifie chaque phrase. Un graphe MCP distinct attend la validation humaine avec interrupt, puis reprend avec Command après vérification de la signature. Le cache mémoire borné peut être reconstruit depuis le brouillon. Le serveur MCP conserve les brouillons sur disque, vérifie les droits et la preuve signée avant décision. Utiliser une seule instance MCP par stockage. Streamlit appelle les modules locaux. Telegram utilise FastAPI sur 8011 avec authentification Bearer et quota.
 
 Les 30 fiches de ranking/demo couvrent panneaux et convoyeurs. Elles sont fictives. Avant tout usage métier, obtenir les droits et versions des manuels, vérifier les groupes, faire annoter les questions et les passages par des techniciens et réserver des documents distincts pour le test.
 
 Le reclassement bilingue léger utilise 960 paires synthétiques. Sur 24 questions réservées, sans reclassement et avec le modèle initial, nDCG@5 et MRR@10 valent 0,9583. Après adaptation, ils atteignent respectivement 0,9328 et 0,9250. RERANK_MODE reste donc à off. Les valeurs initial et adapted permettent de reproduire la comparaison. Ce test diffère de la classification LoRA des tickets.
 
-ranking/benchmark.json mesure 115 succès dans les cinq premiers sur 120 recherches et 30 refus attendus. La médiane de requête de 23,65 ms exclut l’encodage et la génération. Ces 150 cas ne mesurent ni la qualité des diagnostics ni celle des citations de bout en bout. Compléter avec des photos réelles autorisées, des injections, des mesures mémoire, des temps de réponse complets et une revue humaine.
+La dernière exécution de ranking/benchmark.json mesure 114 succès dans les cinq premiers sur 120 recherches et 30 refus attendus. La médiane de 37,35 ms et le P95 de 63,9 ms excluent l’encodage et la génération. Les 20,73 s du lot incluent l’encodage en lots sur modèle déjà chargé. Le pic de 1 622 Mio concerne le processus Python, y compris l’import préalable des références. Ces mesures dépendent du poste et des documents visibles.
+
+### Reproduire les mesures depuis le dépôt Windows
+
+Exécuter dans l’environnement Python du projet avec la base locale active, les clés initialisées et les fiches de démonstration indexées. Les rapports sont réécrits localement.
+
+~~~powershell
+python -m ranking.audit
+python -m ranking.vision_test
+python -m ranking.manuals --index
+python -m ranking.benchmark
+python -m ranking.citation_pilot
+python -m pytest -q
+~~~
+
+L’import vérifie les empreintes SHA-256 et conserve les PDF dans le répertoire privé data/secure/manuals. Seul le texte des pages PDF 59 et 80 du [guide DOE, édition 3](https://www.energy.gov/sites/default/files/2020/04/f74/omguide_complete_w-eo-disclaimer.pdf) et de la page 1 de la [fiche MSHA BP-49](https://arlweb.msha.gov/S%26HINFO/bpcards/conveyor/BP-49.pdf) est indexé dans le groupe atelier. Ces publications générales ne permettent pas de déduire le sens du voyant H2 d’une machine donnée.
+
+Le pilote Ollama requiert llama3.2:3b et interroge deux pages fixes. Il vérifie la valeur DEMO, la page, le document et l’extrait du PDF. La pertinence des autres réponses exige une revue indépendante.
 
 ~~~powershell
 .\.venv\Scripts\python -m pytest -q

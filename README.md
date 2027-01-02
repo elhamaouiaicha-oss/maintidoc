@@ -75,7 +75,17 @@ Sur huit cas de validation synthétiques, les trois champs doivent être simulta
 | [Adaptateur LoRA](finetuning/resultats/lora.json) | 8/8 | 7/8 | 6/8 | 8/8 | 5/8 |
 | [Modèle fusionné](finetuning/resultats/fusionne.json) | 8/8 | 7/8 | 5/8 | 8/8 | 5/8 |
 
-Le [banc d’essai documentaire](ranking/benchmark.json) retrouve la fiche attendue dans les cinq premiers résultats pour 115 questions sur 120. Les 30 contrôles d’accès réussissent. Ces chiffres mesurent la recherche et les permissions. Ils ne mesurent pas la qualité industrielle d’un diagnostic.
+### Résultats des contrôles locaux
+
+| Contrôle | Résultat | Portée |
+|---|---|---|
+| [Recherche documentaire](ranking/benchmark.json) | 114/120 dans le top 5, dont 23/24 en validation | 109 premiers résultats correspondent à la fiche attendue et au texte de la page |
+| Accès lecteur | 30/30 refus attendus | Fiches du groupe atelier |
+| [Citations générées](ranking/citations.json) | 2/2 références exactes | Deux pages imposées à Llama 3.2 3B via Ollama |
+| [CLIP multilingue](ranking/vision.json) | Le texte décrivant le panneau obtient le meilleur score en français et en anglais | Une capture comparée à deux descriptions par langue |
+| [Audit automatique](ranking/audit.json) | 960 paires d’entraînement et 240 de validation contrôlées | Fiches fictives, relecture humaine distincte |
+
+Le [guide technique](docs/guide.md) décrit les mesures de latence et de mémoire, les deux publications techniques complémentaires et les commandes de reproduction. Ces essais ne valident aucun diagnostic industriel.
 
 Le [reclassement expérimental](ranking/model.json) reste désactivé. Sur 24 questions, le nDCG@5 passe de 0,9583 à 0,9328 après adaptation. La relecture humaine des exemples est en cours.
 
